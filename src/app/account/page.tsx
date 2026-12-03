@@ -1,0 +1,97 @@
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { LogOut } from 'lucide-react';
+import { signOut } from '@/app/auth/actions';
+import { ProfileForm } from '@/components/auth/ProfileForm';
+import { QSyncLogo } from '@/components/auth/QSyncLogo';
+import { getAuthContext } from '@/lib/auth/session';
+
+async function AccountContent() {
+  const { isConfigured, user, profile, orgMemberships } = await getAuthContext();
+
+  if (!isConfigured) {
+    return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+        Supabase is not configured yet. Set <code className="font-mono">.env.local</code> first.
+      </div>
+    );
+  }
+
+  if (!user) {
+    redirect('/login?next=/account');
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#1452DF]">
+              Customer Account Foundation
+            </p>
+            <h1 className="mt-1 text-xl font-bold text-slate-900">
+              {profile?.full_name || user.email}
+            </h1>
+            <p className="text-sm text-slate-500">
+              Authenticated via Supabase Email/Password
+            </p>
+          </div>
+
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Logout</span>
+            </button>
+          </form>
+        </div>
+
+        <div className="mt-6">
+          <ProfileForm profile={profile} email={user.email ?? null} />
+        </div>
+      </div>
+
+      {orgMemberships.length > 0 ? (
+        <div className="rounded-2xl border border-blue-200 bg-[#EAF0FF] p-5 text-sm">
+          <p className="font-semibold text-slate-900">Organization Workspace Access</p>
+          <p className="mt-1 text-slate-600">
+            Your account belongs to {orgMemberships.length} workspace(s).
+          </p>
+          <Link
+            href="/admin"
+            className="mt-3 inline-block rounded-xl bg-[#1452DF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0E3FB3]"
+          >
+            Open Admin Workspace
+          </Link>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <main className="min-h-screen bg-[#F6F8FC] px-4 py-8">
+      <div className="mx-auto max-w-lg space-y-6">
+        <header className="flex items-center justify-between">
+          <QSyncLogo subtitle="Know the Wait Before You Go" />
+          <div className="flex items-center gap-4">
+            <Link href="/bookings" className="text-sm font-medium text-[#1452DF] hover:underline">
+              My Bookings
+            </Link>
+            <Link href="/" className="text-sm font-medium text-[#1452DF] hover:underline">
+              Home
+            </Link>
+          </div>
+        </header>
+
+        <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-white" />}>
+          <AccountContent />
+        </Suspense>
+      </div>
+    </main>
+  );
+}
