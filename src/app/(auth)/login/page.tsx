@@ -14,7 +14,7 @@ async function LoginContent({
 
   return (
     <CustomerLoginForm
-      nextPath={params.next ?? '/account'}
+      nextPath={params.next ?? '/'}
       callbackError={params.error}
       isConfigured={isSupabaseConfigured()}
       googleOAuthEnabled={authFeatureFlags.googleOAuthEnabled}

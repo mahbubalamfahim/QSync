@@ -16,7 +16,7 @@ interface CustomerLoginFormProps {
 const initialState: AuthActionState = {};
 
 export function CustomerLoginForm({
-  nextPath = '/account',
+  nextPath = '/',
   isConfigured,
   googleOAuthEnabled,
   phoneOtpEnabled,

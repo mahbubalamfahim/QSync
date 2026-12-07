@@ -5,9 +5,9 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/account';
+  const next = searchParams.get('next') ?? '/';
 
-  const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/account';
+  const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/';
 
   if (!isSupabaseConfigured()) {
     return NextResponse.redirect(`${origin}/login?error=supabase_not_configured`);

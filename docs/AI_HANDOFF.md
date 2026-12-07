@@ -43,6 +43,7 @@
   - `/admin` (`src/app/admin/page.tsx`, `◐ Partial Prerender`): Admin Overview Dashboard (Figma Page 27). Server-verified RBAC via `getAdminWorkspaceData()` inside `<Suspense>`, 5 KPIs, overload alert, service performance, and live counter overview.
   - `/admin/queue` (`src/app/admin/queue/page.tsx`, `◐ Partial Prerender`): Admin Queue Management (Figma Page 28). Counter selector, `NOW SERVING` controls wired to `advance_queue_action` RPC (`call_next`, `start_serving`, `complete`, `hold`, `skip`, `recall`), waiting/held queues, and `queue_activity_logs` feed.
   - `/admin/services` (`src/app/admin/services/page.tsx`, `◐ Partial Prerender`): Admin Services & Counters (Figma Page 29). Service availability table, counter allocation cards, and `org_admin` counter status toggles (`online` | `standby` | `offline`).
+  - `/api/applink/subscription/notify` (`src/app/api/applink/subscription/notify/route.ts`, `ƒ Dynamic` — **local only, not yet deployed**): Fail-closed AppLink Subscription Notification callback stub (`POST` only; returns `401` until AppLink Support confirms inbound callback authentication and `501` while processing is unimplemented).
 
 ---
 
@@ -121,62 +122,129 @@
    - `src/lib/home/data.ts` (`getNotificationsPageData()` loading owner-scoped `notifications`, `notificationsEnabled`, and `todayDhakaDate`)
    - `src/components/notifications/NotificationsView.tsx` (`Today's alerts` / `Earlier alerts` grouping, unread dots, `Mark all as read` + `Mark read` via RLS, reminder settings link to `/account`, `Track token` links, and `lowDataMode`-aware Realtime subscription)
    - `src/components/home/AlertsPanel.tsx` (`View all` link to `/notifications`)
+13. **AppLink Integration (Local Only — Not Yet Deployed)**
+   - `src/lib/applink/subscription.ts` (`parseInboundCallbackJson`, fail-closed `verifyApplinkSubscriptionCallback`, and `processVerifiedSubscriptionEvent` returning `{ processed: false }`)
+   - `src/app/api/applink/subscription/notify/route.ts` (`POST`-only handler returning `400` on invalid JSON, `401` on unverified callbacks, and `501` while processing is unimplemented; no secret/payload logging)
+   - `src/lib/applink/sms.ts` (server-only client calling `POST https://api.applink.com.bd/sms/send` with `version`, `applicationId`, `password`, `message`, `destinationAddresses`, `encoding`, optional `sourceAddress` / `deliveryStatusRequest`; distinguishes `S1000` gateway acceptance from `delivered: false`; never logs credentials, phone numbers, or message contents)
+   - `.env.example` (documented server-only `APPLINK_APPLICATION_ID`, `APPLINK_PASSWORD`, `APPLINK_SMS_SOURCE_ADDRESS`)
 
 ---
 
 ## 5. Current Implementation Status & Verified Checks
 
-- Customer signup/login and `/account` foundation are implemented; profile preferences save and persist across refresh.
-- Customer Home Page (Figma Page 8) is implemented with server-side error logging and distinct load-error vs empty-directory vs empty-filter UI states.
-- Explore Organizations (Figma Page 9 + Page 37 empty search state) is implemented at `/explore`, sharing the Supabase directory loader and `OrganizationCard` with Home, with bidirectional Home ↔ Explore navigation.
-- Organization Details (Figma Page 10) is implemented at `/organizations/[slug]` with `OrganizationCard` navigation from `/` and `/explore`, formula-based wait estimates, counter availability, Realtime updates, loading/error/not-found states, and a live `Book Token` link to Page 11.
-- Choose a Service (Figma Page 11, `1 of 2`) is implemented at `/organizations/[slug]/services` with org-scoped active service validation, `walk_in` tokens left & formula wait display, `fixed_appointment` future-feature marking, `Continue` navigation to Page 12 (`?serviceId=` + `sessionStorage`), and loading/error/not-found states.
-- Book Your Token (Figma Page 12, `2 of 2`) is implemented at `/organizations/[slug]/book` with today-only `Asia/Dhaka` walk-in booking, advisory arrival chips, `Myself` / `family_members` visitor selector, auth gate, idempotent `book_walkin_token` RPC call, and redirect to `/tokens/[id]/confirmed`.
-- Booking Confirmed (Figma Page 13) is implemented at `/tokens/[id]/confirmed` as a read-only, owner-scoped confirmation page with `Demo QR`, people ahead + formula wait breakdown, Realtime updates, `Track live queue` link to `/tokens/[id]`, and safe handling for unauthenticated, invalid, or unauthorized token IDs.
-- Live Queue Tracking (Figma Page 14) is implemented at `/tokens/[id]` reusing `getBookingConfirmationData()` with `LIVE` indicator, `NOW SERVING` / `YOUR TOKEN`, progress bar, `two_ahead_notified` smart alert status, formula-based arrival estimate, `lowDataMode`-aware Realtime updates, and `View digital ticket` link back to `/tokens/[id]/confirmed`.
-- My Bookings (Figma Page 16) is implemented at `/bookings` with `All` / `Upcoming` / `Completed` / `Cancelled` tabs, `ACTIVE` hero card, recent history, `lowDataMode`-aware Realtime refresh, and header links from `/` and `/account`.
-- Cancel Token (Figma Pages 20–21) is implemented at `/tokens/[id]/cancel` using `canTransitionTokenStatus(..., 'cancelled')` and the atomic `cancel_walkin_token` RPC with idempotent already-cancelled handling and `Cancel Token` links from Pages 13, 14, and 16.
-- Admin MVP (Figma Pages 27–29) is implemented at `/admin`, `/admin/queue`, and `/admin/services` with server-side RBAC (`getAdminWorkspaceData`), Realtime updates, `advance_queue_action` RPC queue controls, and `org_admin` counter status management.
-- Notifications (Figma Page 15) is implemented at `/notifications` with `Today's alerts` / `Earlier alerts` grouping, `Mark all as read` and per-item `Mark read` via `notifications` RLS, reminder settings status/link to `/account`, `lowDataMode`-aware Realtime updates (listening to both `notifications` and `tokens`), historical marking (`Historical · Token cancelled` / `Completed` / `Skipped`) for inactive tokens, and a `View all` link from `AlertsPanel.tsx`.
-- Stale Home Alerts filtering is implemented in `getCustomerHomeData()`: queue reminders (`two_ahead`, `token_called`, `token_held`, `booking_confirmed`) linked to cancelled or inactive tokens are hidden from Home `AlertsPanel.tsx` (and `token_skipped` is hidden when cancelled), preventing stale `"Your turn is approaching"` alerts after cancellation.
-- **Latest Verified Checks (passed after final edits):**
+### Completed (Verified)
+- **Production Deployment:** Next.js 16 application deployed on Vercel at `https://q-sync-puce.vercel.app`.
+- **Production Auth & Directory:** Customer Signup (`/signup`), Login (`/login`), and public directory reads (`organizations`, `services`, `counters`, `queue_sessions`) are verified working in production (`https://q-sync-puce.vercel.app/`, `/explore`, and `/organizations/ibn-sina-diagnostic-dhanmondi-demo` all return HTTP `200` with live seeded centres rendered; local Supabase queries also return HTTP `200`).
+- **AppLink Portal & SMS Setup:** AppLink SP account is approved; SMS service is selected and portal configuration is filled.
+- **Local AppLink Integration Files Created (Not Yet Deployed):**
+  - Subscription callback stub: `src/lib/applink/subscription.ts` and `src/app/api/applink/subscription/notify/route.ts` (fail-closed `401` / `501`).
+  - SMS client (Phase 1): `src/lib/applink/sms.ts` (`POST https://api.applink.com.bd/sms/send`) and `.env.example` server-only env var docs (`APPLINK_APPLICATION_ID`, `APPLINK_PASSWORD`, `APPLINK_SMS_SOURCE_ADDRESS`).
+- **Latest Local Verification (passed after final code edits):**
   - `npm run lint`: **Passed** (`exit 0`)
   - `npm run typecheck`: **Passed** (`exit 0`)
-  - `npm run build`: **Passed** (`exit 0`; all customer & admin routes including `/notifications`, `/admin`, `/admin/queue`, `/admin/services` built as `◐ Partial Prerender`)
+  - `npm run build`: **Passed** (`exit 0`; all customer, admin, and `/api/applink/subscription/notify` routes built cleanly)
+
+### Implemented (Not Yet Tested / Not Yet Deployed)
+- **AppLink Subscription Callback & SMS Client Deployment:** `src/lib/applink/subscription.ts`, `src/app/api/applink/subscription/notify/route.ts`, and `src/lib/applink/sms.ts` exist locally and passed `next build`, but are **not yet deployed to Vercel**.
+- **Production Route & Auth-Gate Checks (Verified 2026-12-04 on `https://q-sync-puce.vercel.app`):**
+  - Public routes returning HTTP `200`: `/`, `/explore`, `/organizations/ibn-sina-diagnostic-dhanmondi-demo`, `/organizations/ibn-sina-diagnostic-dhanmondi-demo/services`, `/login`, `/signup`, `/admin/login`.
+  - Unauthenticated auth-gate redirects returning HTTP `307`: `/account` → `/login?next=%2Faccount`, `/admin` → `/admin/login`.
+- **Authenticated Customer & Admin MVP E2E Flows (Live Run 2026-12-05 Asia/Dhaka on `https://q-sync-puce.vercel.app`):**
+  - **Customer Auth (`Fahim-Test`):** **PASSED** — Authenticated session verified in Chrome.
+  - **Customer Service Selection (`PDC-DEMO-01` `/organizations/popular-diagnostic-dhanmondi-demo/services`):** **PASSED** — `2 walk-in services available` (`Blood Test & Sample Collection` and `Digital X-Ray` selectable; `Ultrasound Scan` disabled as `Scheduled slot (Phase 2)`).
+  - **Customer Book Token (`book_walkin_token` RPC):** **PASSED** — Booked 1 token for `Blood Test & Sample Collection` (`Myself (Fahim-Test)`): token number `B001`, token ID `d9f940e1-172d-4b18-84d0-7b8cdc0bde6d`, status `waiting` (left active for Admin E2E).
+  - **Customer Booking Confirmed (`/tokens/d9f940e1-172d-4b18-84d0-7b8cdc0bde6d/confirmed`):** **PASSED** — Displayed `B001`, `Waiting`, `Popular Diagnostic Centre · Dhanmondi (DEMO DATA)`, `Blood Test & Sample Collection`, `Fahim-Test`, `0` people ahead, `1` online counter, `Est. wait: 0 min`, and Demo QR.
+  - **Customer Live Tracking (`/tokens/d9f940e1-172d-4b18-84d0-7b8cdc0bde6d`):** **PASSED (Before & After Refresh)** — Displayed `WAITING`, `LIVE`, `NOW SERVING: —`, `YOUR TOKEN: B001`, `0 people ahead`, `Est. 0 min`, `1 active` online counter, `2-people-ahead alert triggered`, and persisted cleanly after page refresh with zero console/UI errors.
+  - **Admin MVP Workspace (`PDC-DEMO-01`, `/admin` & `/admin/queue`):** **PASSED (Core Cycle)** — Verified `Org Admin` login, KPIs (`Completed today: 1`, `Waiting now: 0`, `Called / Serving: 0`, `Online counters: 2 / 3`, `Total issued today: 1`), `Counter 1` queue actions for `B001` (`Booked` → `Called` → `Serving Started` → `Completed`), and `Counter 1` returning to `Idle`. (`hold`, `skip`, `recall`, and customer-cancel counter cleanup were not exercised in this run.)
+  - **Customer Final Status Verification (`B001` after Admin completion, `Fahim-Test`):** **PASSED** —
+    - `/` Home & Alerts: `NO ACTIVE TOKEN`; `Alerts` badge `0` (stale `two_ahead` / `token_called` / `booking_confirmed` alerts for completed `B001` cleanly hidden from Home Alerts).
+    - `/tokens/d9f940e1-172d-4b18-84d0-7b8cdc0bde6d`: `COMPLETED`, `NOW SERVING: B001`, `Counter 1`, `100%` progress, zero console errors.
+    - `/bookings`: `All (1)`, `Upcoming (0)`, `Completed (1)`, `Cancelled (0)`; `B001` (`Completed`, `Counter 1`) listed in history and `Completed` tab.
+    - `/notifications`: `TODAY'S ALERTS (3)` (`Now serving B001`, `Token booking confirmed`, `Your turn is approaching`) preserved in history with `Historical · Token completed` badges and `View token` links. (No separate completion notification exists in `public.notification_type`, which is expected per schema.)
+  - **Required Test Accounts to Unblock E2E (Safe Setup Guide):**
+    - **Demo Organization Targets (`supabase/seed.sql`):**
+      - Primary recommended: `PDC-DEMO-01` — `11111111-1111-4111-8111-111111111101` (`Popular Diagnostic Centre · Dhanmondi (DEMO DATA)`)
+      - Other seeded centres: `ISDC-DEMO-02` (`11111111-1111-4111-8111-111111111102`), `LBD-DEMO-03` (`11111111-1111-4111-8111-111111111103`)
+    - **Account 1 — Customer E2E User:** Create in **Supabase Dashboard → Authentication → Users → Add user** with a synthetic test email/password and **"Auto Confirm User"** checked (`public.profiles` is auto-created by `private.handle_new_user()`; do **not** add to `organization_members`).
+    - **Account 2 — Organization Admin E2E User:** Create a second user in **Authentication → Users → Add user** with **"Auto Confirm User"** checked, copy its `User UID`, then link it in **Supabase SQL Editor** (required because `org_members_admin_insert` RLS blocks self-insertion):
+      ```sql
+      insert into public.organization_members (organization_id, user_id, role, is_active)
+      values ('11111111-1111-4111-8111-111111111101', '<ADMIN_AUTH_USER_UUID>', 'org_admin', true)
+      on conflict (organization_id, user_id) do update
+      set role = excluded.role, is_active = excluded.is_active;
+      ```
+      Sign in at `/admin/login` using `orgCode: PDC-DEMO-01` and that admin user's email/password.
+- **AppLink SMS End-to-End Delivery:** Server-only SMS client is implemented, but end-to-end SMS delivery is **not yet tested** (credentials not yet configured locally/in Vercel, and provisioned static egress IP is unresolved).
+
+### Pending
+- **AppLink Subscription Portal Configuration:** Subscription portal configuration is not yet completed (portal requires Subscription Notification URL and forces "Send Subscription Notification" to `YES`).
+- **Full Production End-to-End Testing:** End-to-end production testing across customer booking/tracking/cancellation, admin queue controls, notifications, and AppLink SMS delivery is pending.
 
 ---
 
-## 6. Known Issues & Unverified Items
+## 6. Known Issues & Blockers
 
-- **Seed Data Correction (`ISDC-DEMO-02`):** Updated `supabase/seed.sql` (`11111111-1111-4111-8111-111111111102`) to `name: 'Ibn Sina Diagnostic Centre · Dhanmondi (DEMO DATA)'`, `slug: 'ibn-sina-diagnostic-dhanmondi-demo'`, and `area: 'Dhanmondi'` (keeping `House 48, Road 9/A, Satmasjid Road, Dhaka 1209` and `23.7433, 90.3717` unchanged). Note: the live Supabase database still needs the corresponding `UPDATE` SQL executed if already seeded.
-- **Live DB Block (`42501 permission denied`) — Pending User SQL Approval:** Live diagnostic queries against Supabase confirmed `code: "42501" — permission denied for table ...` on `public.organizations`, `public.services`, `public.counters`, and `public.queue_sessions` unless least-privilege `GRANT` statements for `anon`/`authenticated` have been applied in Supabase SQL Editor.
-- **Cancellation Notification Schema/RPC Blocker:** `public.notification_type` (`booking_confirmed`, `two_ahead`, `token_called`, `token_held`, `token_skipped`, `announcement`) does not include a cancellation type, `public.cancel_walkin_token(uuid)` does not insert a row into `public.notifications`, and `notifications` RLS only grants `SELECT`/`UPDATE` to `authenticated` (no `INSERT`). Creating a cancellation notification requires a future schema/RPC migration.
-- **Pending verification:** Live browser testing of `/`, `/explore`, `/organizations/[slug]`, `/organizations/[slug]/services`, and `/organizations/[slug]/book` once the `GRANT` SQL is confirmed applied (3 seeded centres load, search/category/area/sort/5 km geolocation filters, org details + 404 not-found, service selection + `book_walkin_token` RPC flow, signed-in active token card, Realtime auto-refresh, Alerts mark-as-read persistence, responsive checks at 320px/768px/1024px/1440px).
-- **Queue position bound on Home:** Under `tokens` RLS, customers only read their own `tokens` rows; `peopleAhead` on `HomeActiveToken` is bounded using `session.waiting_count - 1`, `tokenRow.sequence_number`, and `session.last_called_token_number` (exact server-side rank would require a dedicated future RPC if ever needed).
-- **Deferred / Phase 2:** Multi-sector orgs (Banks, Govt. Offices), fixed-slot appointments, Google OAuth, Phone OTP, offline cached token view, Bangla localization (`bn` copy), family member booking UI, and admin queue/analytics screens.
+### Active Blockers
+- **Blocked — AppLink Provisioned IP Requirement on Vercel:** AppLink requires outbound API requests from a provisioned (static) IP address. Standard Vercel Hobby/Pro deployments use dynamic/ephemeral serverless egress IPs and cannot guarantee a fixed outbound IP without Vercel Enterprise Static IPs or routing outbound SMS requests through an external static-IP egress proxy.
+- **Blocked — AppLink SMS Credentials & Test Dispatch:** `APPLINK_APPLICATION_ID`, `APPLINK_PASSWORD`, and `APPLINK_SMS_SOURCE_ADDRESS` are not yet set in `.env.local` or Vercel environment variables; no admin-only test endpoint was added yet because no fixed server-configured test recipient or credentials are provisioned.
+- **Blocked — AppLink Subscription Callback Specification (Support Ticket `2026120339000021`):** Inbound callback authentication mechanism, exact inbound payload schema, and expected acknowledgement format are awaiting AppLink Support clarification. Callback auth and DB processing remain intentionally fail-closed (`401` / `501`) until confirmed.
+- **Blocked — Cancellation Notification Schema/RPC/RLS:** `public.notification_type` (`booking_confirmed`, `two_ahead`, `token_called`, `token_held`, `token_skipped`, `announcement`) does not include a cancellation type, `public.cancel_walkin_token(uuid)` does not insert a row into `public.notifications`, and `notifications` RLS only grants `SELECT`/`UPDATE` to `authenticated` (no `INSERT`). Creating a cancellation notification requires a future schema/RPC migration.
+
+### Resolved Issues (Verified)
+- **Resolved — Supabase Directory Queries (`Invalid API key` & `42501 permission denied`):** Inspected `src/lib/supabase/{client,server,proxy}.ts` and `src/lib/env.ts` (`NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` with `NEXT_PUBLIC_SUPABASE_ANON_KEY` fallback). Live diagnostic queries against Supabase returned HTTP `200` for `organizations`, `services`, `counters`, and `queue_sessions`, and production pages (`/`, `/explore`, `/organizations/ibn-sina-diagnostic-dhanmondi-demo`) return HTTP `200` with seeded centres loaded. No code changes were needed.
+
+### Other Known Items & Deferred Scope
+- **Seed Data Correction (`ISDC-DEMO-02`):** `supabase/seed.sql` (`11111111-1111-4111-8111-111111111102`) uses `name: 'Ibn Sina Diagnostic Centre · Dhanmondi (DEMO DATA)'`, `slug: 'ibn-sina-diagnostic-dhanmondi-demo'`, and `area: 'Dhanmondi'`. Ensure the live Supabase database reflects the same row if seeded earlier.
+- **Queue position bound on Home:** Under `tokens` RLS, customers only read their own `tokens` rows; `peopleAhead` on `HomeActiveToken` is bounded using `session.waiting_count - 1`, `tokenRow.sequence_number`, and `session.last_called_token_number`.
+- **Deferred / Phase 2:** Multi-sector orgs (Banks, Govt. Offices), fixed-slot appointments, Google OAuth, Phone OTP, offline cached token view, Bangla localization (`bn` copy), family member booking UI, Staff/Team Management (Page 30), Counter Allocation Request workflow (Pages 35–36), and Analytics & Reports (Pages 32–34).
+- **Customer Login Default Redirect Fix (2026-12-05, Local Only — Not Yet Deployed):**
+  - Changed default post-login fallback from `'/account'` to `'/'` in `src/app/(auth)/login/page.tsx`, `src/components/auth/CustomerLoginForm.tsx`, `src/app/auth/actions.ts` (`signInCustomer`), and `src/app/auth/callback/route.ts`, while preserving safe explicit `?next=` redirects and keeping `updateProfile` on `/account`.
+  - Verified with `npm run lint`, `npm run typecheck`, and `npm run build`.
 
 ---
 
-## 7. Next Recommended Task
+## 7. Workflow Audit Summary (2026-12-04)
 
-1. **First:** End-to-end live browser & Supabase verification of the full Customer MVP (`/`, `/explore`, `/organizations/[slug]`, `/organizations/[slug]/services`, `/organizations/[slug]/book`, `/tokens/[id]/confirmed`, `/tokens/[id]`, `/tokens/[id]/cancel`, `/bookings`, `/notifications`) and Admin MVP (`/admin/login`, `/admin`, `/admin/queue`, `/admin/services`).
-2. **Then:** **Phase 2 Enhancements** (as prioritized):
-   - Staff/Team Management (Page 30), Counter Allocation Request workflow (Pages 35–36), Analytics & Reports (Pages 32–34), Bangla (`bn`) localization, and AppLink SMS/Subscription integration once AppLink support confirms the webhook contract.
+| Domain | Workflow | Status | Notes |
+| --- | --- | --- | --- |
+| Customer | Explore diagnostic centres (`/`, `/explore`) | **WORKING** | Verified HTTP `200` in production with seeded centres; filters/sort/geolocation implemented. |
+| Customer | View centre details & services (`/organizations/[slug]`, `/services`) | **WORKING** | `/organizations/ibn-sina-diagnostic-dhanmondi-demo` verified HTTP `200` in production; service selection implemented (needs auth E2E). |
+| Customer | Join queue / generate token (`/organizations/[slug]/book`) | **WORKING** | Verified E2E in production (`PDC-DEMO-01` `Blood Test & Sample Collection` → token `B001`, ID `d9f940e1-172d-4b18-84d0-7b8cdc0bde6d`). |
+| Customer | View queue status (`/tokens/[id]/confirmed`, `/tokens/[id]`, `/bookings`, `/notifications`) | **WORKING** | All 4 routes verified E2E in production for `B001` (`waiting` → `completed`, including refresh, history tabs, stale Home Alerts hiding, and historical notification badges). |
+| Customer | Cancel token (`/tokens/[id]/cancel`, `cancel_walkin_token`) | **INCOMPLETE** | Token cancellation & idempotency implemented (pending live E2E); persisted cancellation notification **BLOCKED** by schema/RPC/RLS. |
+| Admin | Admin login & authorization (`/admin/login`, `getAdminWorkspaceData`) | **WORKING** | Verified E2E in production (`MA` `Org Admin` on `PDC-DEMO-01`). |
+| Admin | View/manage queues (`/admin`, `/admin/queue`, `/admin/services`) | **WORKING (Partial)** | `/admin` and `/admin/queue` verified E2E in production for `PDC-DEMO-01` (`B001`); `/admin/services` counter toggles pending live E2E. |
+| Admin | Call next token & update status (`advance_queue_action`) | **WORKING (Partial)** | `call_next`, `start_serving`, and `complete` verified E2E in production (`B001`); `hold`, `skip`, and `recall` pending live E2E. |
+| Admin | Handle cancellations | **INCOMPLETE** | Customer cancellations clear counter & log `cancelled` in `queue_activity_logs`; admin-initiated cancel is **NOT IMPLEMENTED** (`skip` only). |
+| Integrations | AppLink SMS (`src/lib/applink/sms.ts`) | **INCOMPLETE / BLOCKED** | Phase 1 client local only; missing credentials & blocked on Vercel static provisioned IP requirement. |
+| Integrations | AppLink Subscription Callback (`/api/applink/subscription/notify`) | **INCOMPLETE / BLOCKED** | Local fail-closed (`401`/`501`) stub; not deployed; awaiting Support Ticket `2026120339000021`. |
+| Phase 2 | Team (Page 30), Counter Requests (35–36), Analytics (32–34), Bangla, OAuth/OTP | **NOT IMPLEMENTED** | Deferred until MVP E2E and AppLink integrations are verified. |
 
 ---
 
-## 8. Permanent Workflow & Security Rules
+## 8. Next Actions
+
+1. **Deploy Pending Local Changes to Vercel:** Commit and deploy `src/lib/applink/subscription.ts`, `src/app/api/applink/subscription/notify/route.ts`, `src/lib/applink/sms.ts`, `.env.example`, and `docs/AI_HANDOFF.md` so `/api/applink/subscription/notify` is reachable at `https://q-sync-puce.vercel.app/api/applink/subscription/notify`.
+2. **Run Authenticated Customer & Admin Production E2E Verification:** Test the full Customer booking/tracking/cancellation/notifications flow and Admin `/admin/login` → `/admin/queue` → `/admin/services` flow against `https://q-sync-puce.vercel.app` using real Supabase accounts.
+3. **Resolve AppLink Blockers (Ticket `2026120339000021` + Provisioned IP):** Obtain AppLink Support clarification on Subscription callback auth/payload and resolve the static provisioned egress IP requirement for Vercel (Enterprise Static IPs or external static-IP proxy) + configure `APPLINK_APPLICATION_ID` / `APPLINK_PASSWORD`.
+4. **Verify AppLink SMS Delivery End-to-End:** Test outbound SMS delivery via an admin-only server action/route to a fixed test recipient once credentials and provisioned IP are ready.
+5. **Address Optional MVP Polish Migrations (Only If Needed):** Add cancellation `notification_type` + insert in `cancel_walkin_token` (and optional admin-cancel action in `advance_queue_action`) via a dedicated migration.
+6. **Proceed to Phase 2 Enhancements:** Staff/Team Management (Page 30), Counter Allocation Request (Pages 35–36), Analytics & Reports (Pages 32–34), and Bangla (`bn`) localization.
+
+---
+
+## 9. Permanent Workflow & Security Rules
 
 ### Workflow Rules (Token-Efficient)
 1. `AGENTS.md` contains permanent Next.js project instructions.
 2. For any new task, **read `AGENTS.md` and `docs/AI_HANDOFF.md` first**.
 3. Read `docs/FIGMA_PAGE_MAP.md` **only for the relevant Figma page(s)** in scope.
 4. Inspect only relevant source files and skills; **never reread all skills or `docs/QSync (Copy) (1).pdf`** without a specific visual/layout need.
-5. **Update `docs/AI_HANDOFF.md`** after each completed task.
-6. Record **only verified progress and test results** (never claim unrun tests or unverified runtime behavior).
+5. **Update `docs/AI_HANDOFF.md` at the end of every development task** — record changed files, verification results (`lint`, `typecheck`, `build`), deployment status, and remaining blockers.
+6. Record **only verified progress and test results** (never claim unrun tests, unverified runtime behavior, or unperformed deployments).
 
 ### Implementation & Security Rules
-- **Never** modify `.env.local`, expose `service_role` keys, or disable RLS.
+- **Never** modify `.env.local`, expose `service_role` keys, include API keys/passwords/tokens/secrets in docs, or disable RLS.
 - **Never** rerun migrations or `seed.sql` unless explicitly instructed.
 - **Never** use `user_metadata` for authorization decisions (RBAC uses `organization_members` + `private.*` helpers).
 - Preserve SSR, `cacheComponents` (`await connection()` inside `<Suspense>`), `DEMO DATA` labels, and existing Auth/Account functionality.

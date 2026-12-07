@@ -43,8 +43,8 @@ export async function signInCustomer(
     return { error: 'Invalid email or password.' };
   }
 
-  const nextPath = String(formData.get('next') ?? '/account');
-  const safeNext = nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/account';
+  const nextPath = String(formData.get('next') ?? '/');
+  const safeNext = nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/';
 
   revalidatePath('/', 'layout');
   redirect(safeNext);

@@ -30,9 +30,12 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env*
 !.env.example
+
+# logs
+*.log
 
 # vercel
 .vercel
@@ -41,6 +44,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Local development logs
+!.env.example
 .next-dev-err.log
 .next-dev-out.log
