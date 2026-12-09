@@ -1,22 +1,20 @@
--- AppLink Subscription Event Inbox
--- Fingerprint: SHA-256 of subscriberId|status|timeStamp (deterministic deduplication)
--- This migration adds fingerprint column and unique constraint to existing table.
+-- QSync: AppLink Subscription Event Inbox
+-- Creates the table from scratch (idempotent).
+-- Required columns match src/lib/applink/notification.mjs upsert payload.
 
--- Enable pgcrypto extension for SHA-256
-create extension if not exists pgcrypto;
+create table if not exists public.app_link_subscription_events (
+  id uuid primary key default gen_random_uuid(),
+  subscriber_id text not null,
+  status text not null,
+  payload jsonb not null,
+  fingerprint text not null,
+  created_at timestamptz not null default now()
+);
 
--- Add fingerprint column (nullable first, then make NOT NULL)
-alter table public.app_link_subscription_events
-add column if not exists fingerprint text;
-
--- Backfill fingerprint for existing rows using SHA-256(subscriberId|status|created_at)
-update public.app_link_subscription_events
-set fingerprint = encode(digest(subscriber_id || status || to_char(created_at, 'YYYY-MM-DD HH24:MI:SS.MS'), 'sha256'), 'hex');
-
--- Make fingerprint NOT NULL
-alter table public.app_link_subscription_events
-alter column fingerprint set not null;
-
--- Create unique index on fingerprint for idempotent deduplication
+-- Unique index on fingerprint for idempotent upsert dedup (ignoreDuplicates: true)
 create unique index if not exists uq_app_link_subscription_events_fingerprint
 on public.app_link_subscription_events (fingerprint);
+
+-- Enable RLS. No policies granted to anon or authenticated:
+-- client-side access is fully denied. Writes happen only via service-role client.
+alter table public.app_link_subscription_events enable row level security;
