@@ -213,13 +213,29 @@
 | `node test.mjs` | **Passed** | 12/12 tests passed, 0 failed |
 | `npx eslint .` | **Passed** | No warnings or errors |
 
-### Main App Verification (current session — Customer Cancellation Notifications)
-- **AppLink route.ts syntax error (pre-existing, FIXED):** Line 13 was `);` instead of `});` — the closing `}` for `z.object({` (line 5) was missing, causing Turbopack/`tsc` parse error TS1136 at line 13. Fixed by adding the missing `}`. No Subscription behavior changed.
-- `npm run lint`: Turbopack parse error resolved. Remaining lint issues are pre-existing in `route.ts` (unrelated to this task): `no-explicit-any` on line 29, `no-require-imports` on line 30, unused `ACK` warning on line 18. `test.mjs` has a pre-existing parsing error at line 61. Cancellation-notification files (`src/types/database.ts`, `src/components/notifications/NotificationsView.tsx`) and the new migration produce no lint errors.
-- `npm run typecheck`: Turbopack parse error resolved. Remaining type errors are pre-existing in `route.ts` (unrelated to this task): line 97 `onConflict` type mismatch, line 108 `processSubscriptionEvent` undefined. My changed type files typecheck cleanly.
-- `npm run build`: Turbopack compilation now passes ("Compiled successfully in 4.7s"). Build fails on the pre-existing `route.ts` type errors above during the type-check step. No errors reference cancellation-notification code.
+### Main App Verification (current session — AppLink Callback Fixes per documented contract)
+- `npm run test`: **23/23 passed, 0 failed** — tests shared Zod schema validation (all documented status values), SHA-256 fingerprint computation, credential validation, authentication verification, successful acknowledgement (S1000/200 after persistence), auth failure (401/E1313), validation failure (400/E1312), persistence failure (500/PersistenceError), and duplicate-event idempotency (ignoreDuplicates).
+- `npm run lint`: **Passed** — 0 errors, 0 warnings across the entire project.
+- `npm run typecheck`: **Passed** — 0 errors across the entire project.
+- `npm run build`: **Passed** — production build completes successfully; `/api/applink/subscription/notify` is included as a dynamic route.
+- **AppLink route.ts fixes (this session):**
+  1. Missing `}` on line 13 (`);` → `});`) — fixed parse error TS1136 at `z.object({` block.
+  2. Removed permanent `verified:false` block; authentication now verifies `applicationId` and `password` from the JSON body against `APPLINK_APPLICATION_ID` / `APPLINK_PASSWORD` env vars via `verifyApplinkSubscriptionCallback`.
+  3. `.insert().onConflict('fingerprint').ignore()` → `.upsert(data, { onConflict: 'fingerprint', ignoreDuplicates: true })` — correct Supabase JS v2 API; preserves original `created_at` on duplicate events.
+  4. Removed inline body-embedded credential check from route.ts; moved to `verifyApplinkSubscriptionCallback` in `subscription.mjs`.
+  5. Removed extra REGISTERED/UNREGISTERED status filter — all documented status values (REGISTERED, UNREGISTERED, TRIAL, INITIAL, REG_PENDING, TEMPORARY_BLOCKED) are accepted via Zod schema.
+  6. Acknowledgement `{"statusCode":"S1000","statusDetail":"Request was successfully processed"}` returned only after successful persistence.
+  7. Failed persistence returns 500/PersistenceError, never S1000.
+  8. `payload: any` → moved `computeFingerprint` to shared `src/lib/applink/notification.mjs`.
+  9. `require('crypto')` → static `import { createHash } from 'crypto'` in shared module.
+  10. Removed unused `ACK` constant.
+  11. Moved `subscriberNotificationSchema`, `computeFingerprint`, `validateCredentials`, `redactPassword`, `processSubscriptionNotification` to `src/lib/applink/notification.mjs` (shared ESM module) so both route.ts and test.mjs import the same production code.
+- **test.mjs fixes (this session):** rewrote to import from shared `notification.mjs` and `subscription.mjs` modules; 23 tests covering schema, fingerprint, credentials, auth, validation, persistence failure, success acknowledgement, and duplicate idempotency. DB integration tests require a live Supabase instance.
+- **subscription.ts** now imports `verifyApplinkSubscriptionCallback` and `processVerifiedSubscriptionEvent` from `subscription.mjs` (ESM-compatible for testing) while keeping TypeScript types.
+- **subscription.mjs** `verifyApplinkSubscriptionCallback` now performs real body credential validation against env vars instead of returning permanent `verified: false`.
 - Migration verification against local DB: **not performed** — Supabase CLI not installed, no local PostgreSQL/Supabase instance available. Migration SQL reviewed manually for correctness against existing schema.
-- `npm test`: runs the AppLink relay `test.mjs` (unrelated to this task).
+- **Fingerprint compatibility note:** Runtime fingerprint uses `subscriberId + status + timeStamp` (no separator, matching SQL `||` concatenation). Existing migration backfill rows use `to_char(created_at, 'YYYY-MM-DD HH24:MI:SS.MS')` for the timestamp component (a different data source — DB `created_at` column, not payload `timeStamp`). These produce different SHA-256 hashes — existing rows CANNOT be safely matched by runtime fingerprints. No migration or data modification performed.
+- **timeStamp format:** Documentation states format "yyMMddHHmm" (10 chars) but example `20120113082110` is 12 chars (yyMMddHHmmss). The original `timeStamp` string is preserved as-is; no normalization is performed.
 
 ### Security Review (2026-12-07)
 - **Constant-time secret comparison:** ✅ Implemented via character XOR accumulation

@@ -1,6 +1,8 @@
+import { verifyApplinkSubscriptionCallback, processVerifiedSubscriptionEvent } from './subscription.mjs';
+
 export interface ApplinkVerificationResult {
   verified: boolean;
-  reason: 'unverified_callback_spec';
+  reason: 'verified' | 'authentication_failed' | 'missing_server_credentials';
 }
 
 export interface ApplinkSubscriptionEventContext {
@@ -11,10 +13,8 @@ export interface ApplinkProcessingResult {
   processed: boolean;
 }
 
-/**
- * Safely parses an inbound JSON object without assuming the outbound AppLink
- * API schema or logging any raw payload fields, phone numbers, or credentials.
- */
+export { verifyApplinkSubscriptionCallback, processVerifiedSubscriptionEvent };
+
 export function parseInboundCallbackJson(
   rawBody: string
 ): { ok: true; payload: Record<string, unknown> } | { ok: false } {
@@ -31,39 +31,4 @@ export function parseInboundCallbackJson(
   } catch {
     return { ok: false };
   }
-}
-
-/**
- * Isolated callback authentication hook.
- *
- * Intentionally rejects all requests until AppLink Support (Ticket
- * #2026120339000021) confirms the official inbound callback authentication
- * mechanism (headers, signature, IP allowlist, or payload credentials).
- */
-export async function verifyApplinkSubscriptionCallback(
-  request: Request,
-  payload: Record<string, unknown>
-): Promise<ApplinkVerificationResult> {
-  void request;
-  void payload;
-  return {
-    verified: false,
-    reason: 'unverified_callback_spec',
-  };
-}
-
-/**
- * Isolated subscription processing hook.
- *
- * Intentionally unimplemented until callback authentication and the exact
- * inbound payload contract are confirmed by AppLink Support.
- */
-export async function processVerifiedSubscriptionEvent(
-  context: ApplinkSubscriptionEventContext,
-  payload: Record<string, unknown>
-): Promise<ApplinkProcessingResult> {
-  void context;
-  void payload;
-  // No-op: database writes remain disabled until AppLink specification is confirmed.
-  return { processed: false };
 }
