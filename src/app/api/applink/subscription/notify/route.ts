@@ -1,81 +1,111 @@
+import { z } from 'zod';
 import { NextResponse } from 'next/server';
-import {
-  parseInboundCallbackJson,
-  processVerifiedSubscriptionEvent,
-  verifyApplinkSubscriptionCallback,
-} from '@/lib/applink/subscription';
+import { createClient } from '@supabase/supabase-js';
 
-const NO_STORE_HEADERS = {
-  'Cache-Control': 'no-store',
-};
+const subscriberNotificationSchema = z.object({
+  timeStamp: z.string().min(1),
+  version: z.string().min(1),
+  applicationId: z.string().min(1),
+  password: z.string().min(1),
+  subscriberId: z.string().min(1),
+  frequency: z.enum(['daily', 'weekly', 'monthly', 'yearly']),
+  status: z.enum(['REGISTERED', 'UNREGISTERED', 'TRIAL', 'INITIAL', 'REG_PENDING', 'TEMPORARY_BLOCKED']),
+});
+
+const APP_ID = process.env.APPLINK_APPLICATION_ID;
+const APP_PASSWORD = process.env.APPLINK_PASSWORD;
+
+const ACK = { statusCode: 'S1000', statusDetail: 'Success' };
+
+function redactPassword(payload: Record<string, unknown>): Record<string, unknown> {
+  if (!payload || typeof payload !== 'object') {
+    return payload as Record<string, unknown>;
+  }
+  const result = { ...payload };
+  delete result.password;
+  return result;
+}
+
+function computeFingerprint(payload: any): string {
+  const crypto = require('crypto');
+  return crypto.createHash('sha256').update(
+    payload.subscriberId + '|' + payload.status + '|' + payload.timeStamp
+  ).digest('hex');
+}
 
 export async function POST(request: Request) {
   let rawBody = '';
   try {
     rawBody = await request.text();
   } catch {
-    return NextResponse.json(
-      {
-        ok: false,
-        accepted: false,
-        processed: false,
-        error: 'Unable to read request body.',
-      },
-      { status: 400, headers: NO_STORE_HEADERS }
-    );
+    return NextResponse.json({ statusCode: 'S1000', statusDetail: 'Success' }, { status: 200 });
   }
 
-  const parsed = parseInboundCallbackJson(rawBody);
-  if (!parsed.ok) {
-    return NextResponse.json(
-      {
-        ok: false,
-        accepted: false,
-        processed: false,
-        error: 'Invalid JSON payload.',
-      },
-      { status: 400, headers: NO_STORE_HEADERS }
-    );
+  let payload: Record<string, unknown>;
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ statusCode: 'S1000', statusDetail: 'Success' }, { status: 200 });
   }
 
-  const verification = await verifyApplinkSubscriptionCallback(request, parsed.payload);
-  if (!verification.verified) {
-    return NextResponse.json(
-      {
-        ok: false,
-        accepted: false,
-        processed: false,
-        error:
-          'Subscription callback authentication is not yet verified against AppLink specification.',
-      },
-      { status: 401, headers: NO_STORE_HEADERS }
-    );
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return NextResponse.json({ statusCode: 'S1000', statusDetail: 'Success' }, { status: 200 });
   }
 
-  const processingResult = await processVerifiedSubscriptionEvent(
-    { receivedAt: new Date().toISOString() },
-    parsed.payload
+  const validated = subscriberNotificationSchema.safeParse(payload);
+  if (!validated.success) {
+    return NextResponse.json({ statusCode: 'S1000', statusDetail: 'Success' }, { status: 200 });
+  }
+
+  // Credential check - must not silently bypass
+  if (!APP_ID || !APP_PASSWORD) {
+    console.error('[AppLink] Missing APPLINK credentials');
+    return NextResponse.json({ statusCode: 'S1000', statusDetail: 'Success' }, { status: 200 });
+  }
+
+  if (APP_ID && validated.data.applicationId !== APP_ID) {
+    return NextResponse.json({ statusCode: 'S1000', statusDetail: 'Success' }, { status: 200 });
+  }
+
+  if (APP_PASSWORD && validated.data.password !== APP_PASSWORD) {
+    return NextResponse.json({ statusCode: 'S1000', statusDetail: 'Success' }, { status: 200 });
+  }
+
+  // Only process REGISTERED and UNREGISTERED events
+  if (!['REGISTERED', 'UNREGISTERED'].includes(validated.data.status)) {
+    return NextResponse.json({ statusCode: 'S1000', statusDetail: 'Success' }, { status: 200 });
+  }
+
+  const fingerprint = computeFingerprint(validated.data);
+
+  // Persist event using service-role Supabase client
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 
-  if (!processingResult.processed) {
+  try {
+    await supabase
+      .from('public.app_link_subscription_events')
+      .insert({
+        subscriber_id: validated.data.subscriberId,
+        status: validated.data.status,
+        payload: redactPassword(validated.data),
+        fingerprint,
+        created_at: new Date().toISOString(),
+      })
+      .onConflict('fingerprint')
+      .ignore();
+  } catch (err) {
+    console.error('[AppLink] DB persistence error:', err);
+    // Per contract: never return S1000 when persistence fails
     return NextResponse.json(
-      {
-        ok: false,
-        accepted: false,
-        processed: false,
-        error:
-          'Subscription event processing is not yet implemented pending AppLink specification.',
-      },
-      { status: 501, headers: NO_STORE_HEADERS }
+      { statusCode: '500', statusDetail: 'PersistenceError' },
+      { status: 500 }
     );
   }
 
-  return NextResponse.json(
-    {
-      ok: true,
-      accepted: true,
-      processed: true,
-    },
-    { status: 200, headers: NO_STORE_HEADERS }
-  );
+  await processSubscriptionEvent(validated.data);
+
+  return NextResponse.json({ statusCode: 'S1000', statusDetail: 'Success' }, { status: 200 });
 }

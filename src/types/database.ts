@@ -32,6 +32,7 @@ export type QueueActionType =
 export type NotificationType =
   | 'booking_confirmed'
   | 'two_ahead'
+  | 'token_cancelled'
   | 'token_called'
   | 'token_held'
   | 'token_skipped'

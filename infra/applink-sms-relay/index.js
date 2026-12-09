@@ -1,0 +1,149 @@
+import express from 'express';
+import { z } from 'zod';
+
+function createApp({ fetchImpl } = {}) {
+  const app = express();
+  app.use(express.json({ limit: '1mb' }));
+
+  const RELAY_SECRET = process.env.RELAY_SECRET;
+  if (!RELAY_SECRET) {
+    throw new Error('RELAY_SECRET environment variable is required');
+  }
+
+  function constantTimeEqual(a, b) {
+    if (a.length !== b.length) return false;
+    let result = 0;
+    for (let i = 0; i < a.length; i++) {
+      result |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return result === 0;
+  }
+
+  const fetchToUse = fetchImpl || globalThis.fetch || fetch;
+
+  app.get('/health', (req, res) => {
+    res.json({ status: 'ok' });
+  });
+
+  app.post('/v1/sms/send', async (req, res) => {
+    const headerSecret = req.header('X-Relay-Secret');
+    if (!headerSecret || !constantTimeEqual(headerSecret, RELAY_SECRET)) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    const inputSchema = z.object({
+      message: z.string().trim().min(1, 'SMS message cannot be empty.'),
+      destinationAddresses: z.array(z.string().trim().min(1)).min(1, 'At least one destination address is required.'),
+      encoding: z.enum(['0', '8', '245']).optional(),
+      version: z.string().trim().min(1).optional(),
+      sourceAddress: z.string().trim().min(1).optional(),
+      deliveryStatusRequest: z.enum(['0', '1']).optional(),
+    });
+
+    let parsedInput;
+    try {
+      parsedInput = inputSchema.parse(req.body);
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
+
+    const config = {
+      applicationId: process.env.APPLINK_APPLICATION_ID?.trim(),
+      password: process.env.APPLINK_PASSWORD?.trim(),
+      sourceAddress: process.env.APPLINK_SMS_SOURCE_ADDRESS?.trim(),
+    };
+
+    if (!config.applicationId || !config.password) {
+      return res.status(500).json({ error: 'AppLink SMS not configured' });
+    }
+
+    const {
+      message,
+      destinationAddresses,
+      encoding = '0',
+      version = '1.0',
+      sourceAddress: providedSourceAddress,
+      deliveryStatusRequest,
+    } = parsedInput;
+
+    const body = {
+      version,
+      applicationId: config.applicationId,
+      password: config.password,
+      message,
+      destinationAddresses,
+      encoding,
+    };
+
+    if (providedSourceAddress) {
+      body.sourceAddress = providedSourceAddress;
+    }
+
+    if (deliveryStatusRequest !== undefined) {
+      body.deliveryStatusRequest = deliveryStatusRequest;
+    }
+
+    try {
+      const response = await fetchToUse('https://api.applink.com.bd/sms/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json;charset=utf-8',
+        },
+        body: JSON.stringify(body),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(10000),
+      });
+
+      let responseData = null;
+      try {
+        const json = await response.json();
+        if (json && typeof json === 'object' && !Array.isArray(json)) {
+          responseData = json;
+        }
+      } catch {
+        responseData = null;
+      }
+
+      const statusCode = typeof responseData?.statusCode === 'string' ? responseData.statusCode : null;
+      const statusDetail = typeof responseData?.statusDetail === 'string' ? responseData.statusDetail : null;
+      const requestId = typeof responseData?.requestId === 'string' ? responseData.requestId : null;
+
+      const acceptedByGateway = response.ok && statusCode === 'S1000';
+
+      return res.status(acceptedByGateway ? 200 : 500).json({
+        ok: acceptedByGateway,
+        acceptedByGateway,
+        delivered: false,
+        httpStatus: response.status,
+        statusCode,
+        statusDetail,
+        requestId,
+        error: acceptedByGateway ? null : (statusDetail || `AppLink SMS gateway rejected request (HTTP ${response.status})`),
+      });
+    } catch (error) {
+      const messageText = error.name === 'TimeoutError' ? 'AppLink SMS request timed out.' : 'Failed to reach AppLink SMS gateway.';
+      return res.status(500).json({
+        ok: false,
+        acceptedByGateway: false,
+        delivered: false,
+        httpStatus: null,
+        statusCode: null,
+        statusDetail: null,
+        requestId: null,
+        error: messageText,
+      });
+    }
+  });
+
+  return app;
+}
+
+if (typeof import.meta.main === 'undefined' || import.meta.main) {
+  const app = createApp();
+  const PORT = process.env.PORT || 3001;
+  app.listen(PORT, () => {
+    console.log('Applink SMS relay running on port ' + PORT);
+  });
+}
+
+export { createApp };

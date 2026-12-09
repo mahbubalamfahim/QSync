@@ -38,6 +38,10 @@ const TYPE_META: Record<NotificationType, { label: string; badgeClass: string }>
     label: 'Token booking confirmation',
     badgeClass: 'bg-blue-50 text-[#1452DF] ring-blue-200',
   },
+  token_cancelled: {
+    label: 'Token cancelled',
+    badgeClass: 'bg-slate-100 text-slate-700 ring-slate-200',
+  },
   token_held: {
     label: 'Queue position updated',
     badgeClass: 'bg-amber-50 text-amber-800 ring-amber-200',
