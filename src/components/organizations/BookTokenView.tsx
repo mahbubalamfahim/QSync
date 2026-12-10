@@ -28,6 +28,7 @@ import {
   validateOrganizationServiceSelection,
 } from '@/lib/organizations/service-selection';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
+import { SkeletonButton } from '@/components/shared/SkeletonButton';
 
 interface BookTokenViewProps {
   data: BookTokenPageData;
@@ -707,15 +708,15 @@ export function BookTokenView({
                   >
                     Back
                   </Link>
-                  <button
+                  <SkeletonButton
                     type="button"
                     onClick={handleConfirmBooking}
-                    disabled={!isSignedIn || isSubmitting}
+                    isLoading={isSubmitting}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#1452DF] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0E3FB3] disabled:cursor-not-allowed disabled:bg-[#1452DF]/45 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30 sm:text-sm"
                   >
                     <Ticket className="h-4 w-4" aria-hidden="true" />
                     <span>{isSubmitting ? 'Confirming...' : 'Confirm Booking'}</span>
-                  </button>
+                  </SkeletonButton>
                 </div>
               </div>
             </section>

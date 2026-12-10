@@ -1,5 +1,5 @@
 import { QSyncLoading } from '@/components/shared/QSyncLoading';
 
 export default function SignupLoading() {
-  return <QSyncLoading />;
+  return <QSyncLoading message="Creating your account..." />;
 }
