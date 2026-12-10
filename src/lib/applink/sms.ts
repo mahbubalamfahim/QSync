@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sendSms } from './client.ts';
 
 const APPLINK_SMS_ENDPOINT = 'https://api.applink.com.bd/sms/send';
 const DEFAULT_SMS_TIMEOUT_MS = 10_000;
@@ -51,6 +52,12 @@ const sendSmsInputSchema = z.object({
   deliveryStatusRequest: z.enum(['0', '1']).optional(),
 });
 
+function shouldUseRelay(): boolean {
+  const relayUrl = process.env.RELAY_URL?.trim();
+  const relaySecret = process.env.RELAY_SHARED_SECRET?.trim();
+  return !!relayUrl && !!relaySecret;
+}
+
 function assertServerOnly() {
   if (typeof window !== 'undefined') {
     throw new Error('AppLink SMS client can only be used on the server.');
@@ -83,9 +90,15 @@ export function isApplinkSmsConfigured(): boolean {
  * Never logs credentials, phone numbers, or message contents.
  */
 export async function sendApplinkSms(
-  input: SendApplinkSmsInput
+  input: SendApplinkSmsInput,
+  fetchImpl?: typeof fetch
 ): Promise<ApplinkSmsSendResult> {
   assertServerOnly();
+
+  // Route through SMS relay when configured (provides static outbound IP).
+  if (shouldUseRelay()) {
+    return (await sendSms(input)) as unknown as ApplinkSmsSendResult;
+  }
 
   const config = getApplinkSmsConfig();
   if (!config) {
@@ -144,8 +157,10 @@ export async function sendApplinkSms(
     body.deliveryStatusRequest = deliveryStatusRequest;
   }
 
+  const fetchToUse = fetchImpl ?? fetch;
+
   try {
-    const response = await fetch(APPLINK_SMS_ENDPOINT, {
+    const response = await fetchToUse(APPLINK_SMS_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json;charset=utf-8',
