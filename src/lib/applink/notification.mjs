@@ -56,8 +56,8 @@ export async function processSubscriptionNotification(payload, supabase, verifyF
   const fingerprint = computeFingerprint(validated.data);
 
   try {
-    await supabase
-      .from('public.app_link_subscription_events')
+    const { error } = await supabase
+      .from('app_link_subscription_events')
       .upsert(
         {
           subscriber_id: validated.data.subscriberId,
@@ -68,6 +68,14 @@ export async function processSubscriptionNotification(payload, supabase, verifyF
         },
         { onConflict: 'fingerprint', ignoreDuplicates: true }
       );
+
+    if (error) {
+      console.error('[AppLink] DB persistence error:', error.message);
+      return {
+        status: 500,
+        body: { statusCode: '500', statusDetail: 'PersistenceError' },
+      };
+    }
   } catch (err) {
     console.error('[AppLink] DB persistence error:', err);
     return {

@@ -30,7 +30,7 @@ const validPayload = {
 
 const mockSupabaseSuccess = {
   from: () => ({
-    upsert: () => Promise.resolve({ error: null }),
+    upsert: () => Promise.resolve({ data: [], error: null }),
   }),
 };
 
@@ -40,12 +40,18 @@ const mockSupabaseFailure = {
   }),
 };
 
+const mockSupabasePersistenceError = {
+  from: () => ({
+    upsert: () => Promise.resolve({ data: null, error: { message: 'DB error', code: '42P01' } }),
+  }),
+};
+
 let duplicateUpsertCalls = 0;
 const mockSupabaseDuplicate = {
   from: () => ({
     upsert: () => {
       duplicateUpsertCalls++;
-      return Promise.resolve({ error: null });
+      return Promise.resolve({ data: [], error: null });
     },
   }),
 };
@@ -223,6 +229,19 @@ test('processSubscriptionNotification returns 500 for persistence failure', asyn
   const result = await processSubscriptionNotification(
     validPayload,
     mockSupabaseFailure,
+    verifyApplinkSubscriptionCallback
+  );
+  assert.strictEqual(result.status, 500);
+  assert.deepStrictEqual(result.body, {
+    statusCode: '500',
+    statusDetail: 'PersistenceError',
+  });
+});
+
+test('processSubscriptionNotification returns 500 when upsert resolves with error', async () => {
+  const result = await processSubscriptionNotification(
+    validPayload,
+    mockSupabasePersistenceError,
     verifyApplinkSubscriptionCallback
   );
   assert.strictEqual(result.status, 500);
