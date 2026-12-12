@@ -112,16 +112,6 @@ export async function signUpCustomer(
     return { error: 'Unable to create account. Please try again.' };
   }
 
-  // Send email OTP code for verification
-  const { error: otpError } = await supabase.auth.signInWithOtp({
-    email: parsed.data.email,
-  });
-
-  if (otpError) {
-    // Account was created but OTP could not be sent; still guide user to OTP screen
-    // where they can request a resend
-  }
-
   // Store full name in profile if user was created
   if (data.user) {
     const { error: profileError } = await supabase
@@ -136,6 +126,17 @@ export async function signUpCustomer(
       // Non-fatal: profile insert failure should not block signup flow
       console.error('[signUpCustomer] Profile insert failed:', profileError.message);
     }
+  }
+
+  // With email confirmations enabled (production), signUp() sends exactly one
+  // confirmation email containing a token. The user verifies it at /verify-otp
+  // using verifyOtp({ type: 'email' }). No session is created yet.
+  //
+  // With confirmations disabled (local development), signUp() auto-confirms the
+  // user and returns a session. The user can proceed directly to /account.
+  if (data.session) {
+    revalidatePath('/', 'layout');
+    redirect('/account');
   }
 
   revalidatePath('/', 'layout');
