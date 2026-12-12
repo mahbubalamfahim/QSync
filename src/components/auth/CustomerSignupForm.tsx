@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Lock, Mail, User } from 'lucide-react';
 import { signUpCustomer, type AuthActionState } from '@/app/auth/actions';
@@ -13,6 +13,9 @@ const initialState: AuthActionState = {};
 
 export function CustomerSignupForm({ isConfigured }: CustomerSignupFormProps) {
   const [state, formAction, isPending] = useActionState(signUpCustomer, initialState);
+  const [enteredEmail, setEnteredEmail] = useState('');
+
+  const isDuplicateEmail = Boolean(state.error && state.error.includes('already exists'));
 
   return (
     <div className="space-y-6">
@@ -41,6 +44,17 @@ export function CustomerSignupForm({ isConfigured }: CustomerSignupFormProps) {
           className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800"
         >
           {state.success}
+        </div>
+      ) : null}
+
+      {isDuplicateEmail && enteredEmail ? (
+        <div className="mt-3 flex items-start gap-2">
+          <Link
+            href={`/verify-otp?email=${encodeURIComponent(enteredEmail)}`}
+            className="text-sm text-[#1452DF] hover:underline"
+          >
+            Request new verification code
+          </Link>
         </div>
       ) : null}
 
@@ -77,6 +91,8 @@ export function CustomerSignupForm({ isConfigured }: CustomerSignupFormProps) {
               required
               autoComplete="email"
               placeholder="nadia@example.com"
+              value={enteredEmail}
+              onChange={(e) => setEnteredEmail(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
             />
           </div>

@@ -103,7 +103,10 @@ export async function signUpCustomer(
 
   if (error) {
     if (isDuplicateEmailError(error.message)) {
-      return { error: 'An account with this email already exists. Please log in.' };
+      return {
+        error:
+          'An account with this email already exists. If you haven\u2019t verified your email yet, you can request a new verification code.',
+      };
     }
     return { error: 'Unable to create account. Please try again.' };
   }
