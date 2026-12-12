@@ -69,7 +69,7 @@ function VerifyOtpContent({ email }: VerifyOtpContentProps) {
             Verification code
           </label>
           <p className="text-xs text-slate-500">
-            We sent a 6-digit code to <span className="font-medium">{email}</span>
+            We sent a verification code to <span className="font-medium">{email}</span>
           </p>
           <div className="relative mt-1.5">
             <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -78,11 +78,11 @@ function VerifyOtpContent({ email }: VerifyOtpContentProps) {
               name="token"
               type="text"
               required
-              maxLength={6}
+              maxLength={10}
               minLength={6}
               autoComplete="one-time-code"
               inputMode="numeric"
-              placeholder="123456"
+              placeholder="12345678"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
               className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
@@ -92,7 +92,7 @@ function VerifyOtpContent({ email }: VerifyOtpContentProps) {
 
         <button
           type="submit"
-          disabled={isPending || !email || code.length !== 6}
+          disabled={isPending || !email || code.length < 6}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1452DF] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0E3FB3] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span>{isPending ? 'Verifying...' : 'Verify code'}</span>
