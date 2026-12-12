@@ -112,20 +112,26 @@ export async function signUpCustomer(
     return { error: 'Unable to create account. Please try again.' };
   }
 
-  // Store full name in profile if user was created
-  if (data.user) {
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .insert({
-        id: data.user.id,
-        full_name: parsed.data.fullName,
-        preferred_language: 'en',
-      });
+  // Supabase may return error: null but empty identities for an existing email
+  // when email confirmations are enabled. Treat missing/empty identities as a
+  // duplicate email and refuse signup.
+  const identities = data.user.identities;
+  if (!identities || identities.length === 0) {
+    return { error: 'This email is already registered. Please use another email or sign in.' };
+  }
 
-    if (profileError) {
-      // Non-fatal: profile insert failure should not block signup flow
-      console.error('[signUpCustomer] Profile insert failed:', profileError.message);
-    }
+  // Store full name in profile if user was created
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .insert({
+      id: data.user.id,
+      full_name: parsed.data.fullName,
+      preferred_language: 'en',
+    });
+
+  if (profileError) {
+    // Non-fatal: profile insert failure should not block signup flow
+    console.error('[signUpCustomer] Profile insert failed:', profileError.message);
   }
 
   // With email confirmations enabled (production), signUp() sends exactly one

@@ -36,6 +36,32 @@ test('isDuplicateEmailError: returns false for unrelated errors', () => {
   assert.strictEqual(isDuplicateEmailError(''), false);
 });
 
+// Unit tests for identity-based duplicate detection (simulates Supabase response shape)
+function hasDuplicateIdentities(user) {
+  const identities = user?.identities;
+  return !identities || identities.length === 0;
+}
+
+test('hasDuplicateIdentities: empty identities array → duplicate', () => {
+  assert.strictEqual(hasDuplicateIdentities({ identities: [] }), true);
+});
+
+test('hasDuplicateIdentities: missing identities → duplicate', () => {
+  assert.strictEqual(hasDuplicateIdentities({}), true);
+});
+
+test('hasDuplicateIdentities: null identities → duplicate', () => {
+  assert.strictEqual(hasDuplicateIdentities({ identities: null }), true);
+});
+
+test('hasDuplicateIdentities: one identity → not duplicate', () => {
+  assert.strictEqual(hasDuplicateIdentities({ identities: [{ id: 'id1' }] }), false);
+});
+
+test('hasDuplicateIdentities: undefined user → duplicate', () => {
+  assert.strictEqual(hasDuplicateIdentities(undefined), true);
+});
+
 // Integration tests for auth actions against live Supabase
 // Skip gracefully if environment variables are not configured
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -66,6 +92,29 @@ async function cleanupTestUser(email) {
   }
 }
 
+test('signUp: new email succeeds and creates user with identity', async () => {
+  const uniqueEmail = `test-new-${Date.now()}@example.com`;
+
+  const { data, error } = await supabase.auth.signUp({
+    email: uniqueEmail,
+    password: TEST_PASSWORD,
+    options: {
+      data: { full_name: TEST_FULL_NAME },
+    },
+  });
+
+  assert.ok(!error, `Signup should succeed: ${error?.message}`);
+  assert.ok(data.user, 'Expected user object on successful signup');
+  assert.strictEqual(data.user.email, uniqueEmail);
+  assert.ok(
+    data.user.identities && data.user.identities.length > 0,
+    'New user should have at least one identity',
+  );
+
+  // Cleanup
+  await cleanupTestUser(uniqueEmail);
+});
+
 test('signUp: duplicate email returns error from signUp()', async () => {
   const uniqueEmail = `test-dup-${Date.now()}@example.com`;
 
@@ -79,6 +128,7 @@ test('signUp: duplicate email returns error from signUp()', async () => {
   });
 
   if (firstError) {
+    // If signUp itself fails (e.g., email already exists from previous run), skip
     console.warn(`First signup failed: ${firstError.message}`);
     return;
   }
@@ -97,25 +147,6 @@ test('signUp: duplicate email returns error from signUp()', async () => {
     isDuplicateEmailError(secondError.message),
     `Expected "already exists" pattern in error, got: ${secondError.message}`,
   );
-
-  // Cleanup
-  await cleanupTestUser(uniqueEmail);
-});
-
-test('signUp: new email succeeds and creates user', async () => {
-  const uniqueEmail = `test-new-${Date.now()}@example.com`;
-
-  const { data, error } = await supabase.auth.signUp({
-    email: uniqueEmail,
-    password: TEST_PASSWORD,
-    options: {
-      data: { full_name: TEST_FULL_NAME },
-    },
-  });
-
-  assert.ok(!error, `Signup should succeed: ${error?.message}`);
-  assert.ok(data.user, 'Expected user object on successful signup');
-  assert.strictEqual(data.user.email, uniqueEmail);
 
   // Cleanup
   await cleanupTestUser(uniqueEmail);
