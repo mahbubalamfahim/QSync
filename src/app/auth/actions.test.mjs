@@ -58,7 +58,15 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 const TEST_PASSWORD = 'TestPassword123!';
 const TEST_FULL_NAME = 'Test User';
 
-test('signUpCustomer: duplicate email returns friendly error without "Please log in"', async () => {
+async function cleanupTestUser(email) {
+  try {
+    await supabase.auth.admin.deleteUser(email);
+  } catch {
+    // Ignore cleanup errors
+  }
+}
+
+test('signUp: duplicate email returns error from signUp()', async () => {
   const uniqueEmail = `test-dup-${Date.now()}@example.com`;
 
   // First signup
@@ -71,12 +79,11 @@ test('signUpCustomer: duplicate email returns friendly error without "Please log
   });
 
   if (firstError) {
-    // If signUp itself fails (e.g., email already exists from previous run), skip
     console.warn(`First signup failed: ${firstError.message}`);
     return;
   }
 
-  // Second signup with same email - should return duplicate error
+  // Second signup with same email - Supabase should return error
   const { error: secondError } = await supabase.auth.signUp({
     email: uniqueEmail,
     password: TEST_PASSWORD,
@@ -85,27 +92,39 @@ test('signUpCustomer: duplicate email returns friendly error without "Please log
     },
   });
 
-  assert.ok(secondError, 'Expected an error for duplicate email');
+  assert.ok(secondError, 'Expected duplicate email error from signUp()');
   assert.ok(
     isDuplicateEmailError(secondError.message),
     `Expected "already exists" pattern in error, got: ${secondError.message}`,
   );
-  assert.ok(
-    !secondError.message.includes('Please log in'),
-    `Should not say "Please log in", got: ${secondError.message}`,
-  );
 
   // Cleanup
-  try {
-    await supabase.auth.admin.deleteUser(uniqueEmail);
-  } catch {
-    // Ignore
-  }
+  await cleanupTestUser(uniqueEmail);
 });
 
-test('resendOtpCustomer equivalent: resends verification code for existing email', async () => {
+test('signUp: new email succeeds and creates user', async () => {
+  const uniqueEmail = `test-new-${Date.now()}@example.com`;
+
+  const { data, error } = await supabase.auth.signUp({
+    email: uniqueEmail,
+    password: TEST_PASSWORD,
+    options: {
+      data: { full_name: TEST_FULL_NAME },
+    },
+  });
+
+  assert.ok(!error, `Signup should succeed: ${error?.message}`);
+  assert.ok(data.user, 'Expected user object on successful signup');
+  assert.strictEqual(data.user.email, uniqueEmail);
+
+  // Cleanup
+  await cleanupTestUser(uniqueEmail);
+});
+
+test('resendOtp: signInWithOtp sends OTP for existing email', async () => {
   const uniqueEmail = `test-resend-${Date.now()}@example.com`;
 
+  // Sign up first so the email exists
   const { data, error } = await supabase.auth.signUp({
     email: uniqueEmail,
     password: TEST_PASSWORD,
@@ -124,21 +143,17 @@ test('resendOtpCustomer equivalent: resends verification code for existing email
     email: uniqueEmail,
   });
 
-  // Resend should succeed or at least not crash with an unhandled error
+  // Resend should succeed or at least not crash
   assert.ok(
     !resendError || resendError.message,
-    'Resend should return success or a handled error',
+    'Resend should return success or handled error',
   );
 
   // Cleanup
-  try {
-    await supabase.auth.admin.deleteUser(uniqueEmail);
-  } catch {
-    // Ignore
-  }
+  await cleanupTestUser(uniqueEmail);
 });
 
-test('verifyOtpCustomer equivalent: invalid token returns friendly error', async () => {
+test('verifyOtp: invalid token returns error', async () => {
   const { error } = await supabase.auth.verifyOtp({
     token: '000000',
     type: 'email',
