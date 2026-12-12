@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { ChooseServiceView } from '@/components/organizations/ChooseServiceView';
-import { OrganizationDetailsSkeleton } from '@/components/organizations/OrganizationDetailsSkeleton';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 import { getOrganizationDetailsData } from '@/lib/home/data';
 import { validateOrganizationServiceSelection } from '@/lib/organizations/service-selection';
 
@@ -73,7 +73,7 @@ export default function ChooseServicePage({
   searchParams,
 }: ChooseServicePageProps) {
   return (
-    <Suspense fallback={<OrganizationDetailsSkeleton />}>
+    <Suspense fallback={<QSyncLoading message="Loading services..." />}>
       <ChooseServiceContent params={params} searchParams={searchParams} />
     </Suspense>
   );

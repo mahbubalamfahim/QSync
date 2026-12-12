@@ -14,44 +14,57 @@ export function QSyncMascot({
   animate = true,
 }: QSyncMascotProps) {
   const [blink, setBlink] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
-  // Blink eyes every 4 seconds
   useEffect(() => {
-    const timer = setInterval(() => {
-      setBlink(true);
-      setTimeout(() => setBlink(false), 150);
-    }, 4000);
-    return () => clearInterval(timer);
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setPrefersReducedMotion(media.matches);
+    updatePreference();
+    media.addEventListener('change', updatePreference);
+    return () => media.removeEventListener('change', updatePreference);
   }, []);
 
-  const prefersReducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  useEffect(() => {
+    if (!animate || prefersReducedMotion) return;
+
+    let resetTimer: ReturnType<typeof setTimeout> | null = null;
+    const interval = setInterval(() => {
+      setBlink(true);
+      resetTimer = setTimeout(() => setBlink(false), 150);
+    }, 4000);
+
+    return () => {
+      clearInterval(interval);
+      if (resetTimer) clearTimeout(resetTimer);
+    };
+  }, [animate, prefersReducedMotion]);
+
+  const pixelSize = size === 'sm' ? 48 : size === 'md' ? 64 : 96;
+  const shouldAnimate = animate && !prefersReducedMotion;
 
   return (
     <div
-      className={`flex items-center justify-center ${className}`}
-      style={{
-        ...(size === 'sm' ? { width: 48, height: 48 } : size === 'md' ? { width: 64, height: 64 } : { width: 96, height: 96 }),
-      }}
+      className={`flex items-center justify-center ${shouldAnimate ? 'qsync-mascot-float' : ''} ${className}`}
+      style={{ width: pixelSize, height: pixelSize }}
     >
       <svg
-        width={size === 'sm' ? 48 : size === 'md' ? 64 : 96}
-        height={size === 'sm' ? 48 : size === 'md' ? 64 : 96}
+        width={pixelSize}
+        height={pixelSize}
         viewBox="0 0 200 200"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
       >
         {/* Background glow */}
-        <circle cx="100" cy="100" r="85" fill="#1452DF" opacity={animate && !prefersReducedMotion ? 0.15 : 0.1}>
-          {animate && !prefersReducedMotion && (
+        <circle cx="100" cy="100" r="85" fill="#1452DF" opacity={shouldAnimate ? 0.15 : 0.1}>
+          {shouldAnimate ? (
             <animate
               attributeName="opacity"
               values="0.08;0.2;0.08"
               dur="3s"
               repeatCount="indefinite"
             />
-          )}
+          ) : null}
         </circle>
 
         {/* Q token body - rounded pill shape */}
@@ -76,11 +89,10 @@ export function QSyncMascot({
 
         {/* Eyes */}
         <g transform="translate(0, -10)">
-          <circle cx="75" cy="85" r="9" fill="#334155" />
-          <circle cx="125" cy="85" r="9" fill="#334155" />
-          {/* Eye blinks - white covers eyes when blinking */}
-          <rect cx="75" cy="85" rx="4.5" ry="1" width="18" height="2" fill="#334155" opacity={blink ? 1 : 0} />
-          <rect cx="125" cy="85" rx="4.5" ry="1" width="18" height="2" fill="#334155" opacity={blink ? 1 : 0} />
+          <circle cx="75" cy="85" r="9" fill="#334155" opacity={blink ? 0 : 1} />
+          <circle cx="125" cy="85" r="9" fill="#334155" opacity={blink ? 0 : 1} />
+          <rect x="66" y="84" rx="1" ry="1" width="18" height="2" fill="#334155" opacity={blink ? 1 : 0} />
+          <rect x="116" y="84" rx="1" ry="1" width="18" height="2" fill="#334155" opacity={blink ? 1 : 0} />
         </g>
 
         {/* Smile */}
@@ -93,12 +105,11 @@ export function QSyncMascot({
         />
 
         {/* Cheeks */}
-        <circle cx="70" cy="95" r="6" fill="#FBCFE8" opacity={animate && !prefersReducedMotion ? 0.6 : 0.3} />
-        <circle cx="130" cy="95" r="6" fill="#FBCFE8" opacity={animate && !prefersReducedMotion ? 0.6 : 0.3} />
+        <circle cx="70" cy="95" r="6" fill="#FBCFE8" opacity={shouldAnimate ? 0.6 : 0.3} />
+        <circle cx="130" cy="95" r="6" fill="#FBCFE8" opacity={shouldAnimate ? 0.6 : 0.3} />
       </svg>
 
-      {/* Floating animation */}
-      {animate && !prefersReducedMotion && (
+      {shouldAnimate ? (
         <style>
           {`
             @keyframes qsyncFloat {
@@ -109,7 +120,7 @@ export function QSyncMascot({
             .qsync-mascot-float { animation: qsyncFloat 3s ease-in-out infinite; }
           `}
         </style>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { OrganizationDetailsSkeleton } from '@/components/organizations/OrganizationDetailsSkeleton';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 import { CancelTokenView } from '@/components/tokens/CancelTokenView';
 import { getBookingConfirmationData } from '@/lib/home/data';
 
@@ -27,7 +27,7 @@ async function CancelTokenContent({ params }: CancelTokenPageProps) {
 
 export default function CancelTokenPage({ params }: CancelTokenPageProps) {
   return (
-    <Suspense fallback={<OrganizationDetailsSkeleton />}>
+    <Suspense fallback={<QSyncLoading message="Loading token details..." />}>
       <CancelTokenContent params={params} />
     </Suspense>
   );

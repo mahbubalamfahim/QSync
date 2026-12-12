@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 import { MyBookingsView } from '@/components/bookings/MyBookingsView';
-import { OrganizationDetailsSkeleton } from '@/components/organizations/OrganizationDetailsSkeleton';
 import { getMyBookingsData } from '@/lib/home/data';
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ async function MyBookingsContent() {
 
 export default function MyBookingsPage() {
   return (
-    <Suspense fallback={<OrganizationDetailsSkeleton />}>
+    <Suspense fallback={<QSyncLoading message="Loading your bookings..." />}>
       <MyBookingsContent />
     </Suspense>
   );

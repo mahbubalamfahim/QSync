@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 import { redirect } from 'next/navigation';
 import { AdminAccessFallback } from '@/components/admin/AdminAccessFallback';
 import { AdminOverviewView } from '@/components/admin/AdminOverviewView';
@@ -36,7 +37,7 @@ export default function AdminPage({
   searchParams: Promise<{ org?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F6F8FC] p-6 animate-pulse" />}>
+    <Suspense fallback={<QSyncLoading message="Loading admin dashboard..." />}>
       <AdminOverviewContent searchParams={searchParams} />
     </Suspense>
   );

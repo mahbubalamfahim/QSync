@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { LogOut } from 'lucide-react';
@@ -8,7 +9,7 @@ import { QSyncLogo } from '@/components/auth/QSyncLogo';
 import { getAuthContext } from '@/lib/auth/session';
 
 async function AccountContent() {
-  const { isConfigured, user, profile, orgMemberships } = await getAuthContext();
+  const { isConfigured, user, profile, orgMemberships, emailConfirmed } = await getAuthContext();
 
   if (!isConfigured) {
     return (
@@ -20,6 +21,10 @@ async function AccountContent() {
 
   if (!user) {
     redirect('/login?next=/account');
+  }
+
+  if (!emailConfirmed) {
+    redirect(`/verify-otp?email=${encodeURIComponent(user.email ?? '')}`);
   }
 
   return (
@@ -88,7 +93,14 @@ export default function AccountPage() {
           </div>
         </header>
 
-        <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-white" />}>
+        <Suspense
+          fallback={
+            <QSyncLoading
+              message="Loading your account..."
+              className="flex min-h-[360px] w-full items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-10 shadow-sm"
+            />
+          }
+        >
           <AccountContent />
         </Suspense>
       </div>

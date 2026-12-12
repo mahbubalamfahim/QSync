@@ -1,5 +1,5 @@
 import { QSyncLoading } from '@/components/shared/QSyncLoading';
 
 export default function ExploreLoading() {
-  return <QSyncLoading message="Finding your diagnostic centre..." />;
+  return <QSyncLoading message="Finding diagnostic centres..." />;
 }

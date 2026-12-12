@@ -1,5 +1,5 @@
-import { OrganizationDetailsSkeleton } from '@/components/organizations/OrganizationDetailsSkeleton';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 
 export default function ChooseServiceLoading() {
-  return <OrganizationDetailsSkeleton />;
+  return <QSyncLoading message="Loading services..." />;
 }

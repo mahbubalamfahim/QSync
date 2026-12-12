@@ -1,5 +1,5 @@
-import { DashboardSkeleton } from '@/components/shared/DashboardSkeleton';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 
 export default function AdminServicesLoading() {
-  return <DashboardSkeleton />;
+  return <QSyncLoading message="Loading services & counters..." />;
 }

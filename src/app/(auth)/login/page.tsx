@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { QSyncLogo } from '@/components/auth/QSyncLogo';
 import { CustomerLoginForm } from '@/components/auth/CustomerLoginForm';
 import { authFeatureFlags, isSupabaseConfigured } from '@/lib/env';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 
 async function LoginContent({
   searchParams,
@@ -55,7 +56,15 @@ export default function CustomerLoginPage({
         </div>
 
         <div className="mt-6">
-          <Suspense fallback={<div className="h-56 animate-pulse rounded-xl bg-slate-100" />}>
+          <Suspense
+            fallback={
+              <QSyncLoading
+                message="Loading sign in..."
+                size="sm"
+                className="flex min-h-[240px] w-full items-center justify-center rounded-xl bg-slate-50 px-4 py-8"
+              />
+            }
+          >
             <LoginContent searchParams={searchParams} />
           </Suspense>
         </div>

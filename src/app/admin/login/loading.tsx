@@ -1,5 +1,5 @@
 import { QSyncLoading } from '@/components/shared/QSyncLoading';
 
 export default function AdminLoginLoading() {
-  return <QSyncLoading />;
+  return <QSyncLoading message="Loading workspace sign in..." />;
 }

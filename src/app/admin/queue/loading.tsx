@@ -1,5 +1,5 @@
-import { DashboardSkeleton } from '@/components/shared/DashboardSkeleton';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 
 export default function AdminQueueLoading() {
-  return <DashboardSkeleton />;
+  return <QSyncLoading message="Loading queue management..." />;
 }

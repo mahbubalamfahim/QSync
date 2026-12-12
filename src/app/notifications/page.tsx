@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 import { NotificationsView } from '@/components/notifications/NotificationsView';
-import { OrganizationDetailsSkeleton } from '@/components/organizations/OrganizationDetailsSkeleton';
 import { getNotificationsPageData } from '@/lib/home/data';
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ async function NotificationsContent() {
 
 export default function NotificationsPage() {
   return (
-    <Suspense fallback={<OrganizationDetailsSkeleton />}>
+    <Suspense fallback={<QSyncLoading message="Loading your notifications..." />}>
       <NotificationsContent />
     </Suspense>
   );

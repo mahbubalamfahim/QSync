@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { AdminAccessFallback } from '@/components/admin/AdminAccessFallback';
 import { AdminQueueManagementView } from '@/components/admin/AdminQueueManagementView';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 import { getAdminWorkspaceData } from '@/lib/admin/data';
 
 async function AdminQueueContent({
@@ -45,7 +46,7 @@ export default function AdminQueuePage({
   searchParams: Promise<{ org?: string | string[]; counterId?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F6F8FC] p-6 animate-pulse" />}>
+    <Suspense fallback={<QSyncLoading message="Loading queue management..." />}>
       <AdminQueueContent searchParams={searchParams} />
     </Suspense>
   );

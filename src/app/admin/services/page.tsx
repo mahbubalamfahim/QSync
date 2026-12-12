@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { AdminAccessFallback } from '@/components/admin/AdminAccessFallback';
 import { AdminServicesCountersView } from '@/components/admin/AdminServicesCountersView';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 import { getAdminWorkspaceData } from '@/lib/admin/data';
 
 async function AdminServicesContent({
@@ -36,7 +37,7 @@ export default function AdminServicesPage({
   searchParams: Promise<{ org?: string | string[] }>;
 }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F6F8FC] p-6 animate-pulse" />}>
+    <Suspense fallback={<QSyncLoading message="Loading services & counters..." />}>
       <AdminServicesContent searchParams={searchParams} />
     </Suspense>
   );

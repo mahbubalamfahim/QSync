@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { OrganizationDetailsSkeleton } from '@/components/organizations/OrganizationDetailsSkeleton';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 import { LiveTokenTrackingView } from '@/components/tokens/LiveTokenTrackingView';
 import { getBookingConfirmationData } from '@/lib/home/data';
 
@@ -47,7 +47,7 @@ async function LiveTokenTrackingContent({ params }: LiveTokenTrackingPageProps) 
 
 export default function LiveTokenTrackingPage({ params }: LiveTokenTrackingPageProps) {
   return (
-    <Suspense fallback={<OrganizationDetailsSkeleton />}>
+    <Suspense fallback={<QSyncLoading message="Loading live queue status..." />}>
       <LiveTokenTrackingContent params={params} />
     </Suspense>
   );

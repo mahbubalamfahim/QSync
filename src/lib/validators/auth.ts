@@ -12,7 +12,6 @@ export const customerSignUpSchema = z.object({
     .string()
     .min(8, 'Password must be at least 8 characters')
     .max(128, 'Password is too long'),
-  preferredLanguage: z.enum(['en', 'bn']).default('en'),
 });
 
 export const adminSignInSchema = z.object({
@@ -27,7 +26,7 @@ export const adminSignInSchema = z.object({
 
 export const updateProfileSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name is required').max(100),
-  preferredLanguage: z.enum(['en', 'bn']),
+  preferredLanguage: z.enum(['en']),
   largeTextMode: z.boolean(),
   lowDataMode: z.boolean(),
   notificationsEnabled: z.boolean(),

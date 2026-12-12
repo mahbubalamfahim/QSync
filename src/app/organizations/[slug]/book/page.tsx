@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { BookTokenView } from '@/components/organizations/BookTokenView';
-import { OrganizationDetailsSkeleton } from '@/components/organizations/OrganizationDetailsSkeleton';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 import { getBookTokenPageData, getOrganizationDetailsData } from '@/lib/home/data';
 import { validateOrganizationServiceSelection } from '@/lib/organizations/service-selection';
 
@@ -67,7 +67,7 @@ async function BookTokenContent({ params, searchParams }: BookTokenPageProps) {
 
 export default function BookTokenPage({ params, searchParams }: BookTokenPageProps) {
   return (
-    <Suspense fallback={<OrganizationDetailsSkeleton />}>
+    <Suspense fallback={<QSyncLoading message="Loading booking details..." />}>
       <BookTokenContent params={params} searchParams={searchParams} />
     </Suspense>
   );

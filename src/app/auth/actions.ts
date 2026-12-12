@@ -16,6 +16,25 @@ export interface AuthActionState {
   success?: string;
 }
 
+function getAppUrl(): string {
+  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (configuredUrl) {
+    return configuredUrl;
+  }
+  // Local development fallback only
+  return 'http://localhost:3000';
+}
+
+function isDuplicateEmailError(message: string): boolean {
+  const lower = message.toLowerCase();
+  return (
+    lower.includes('already registered') ||
+    lower.includes('user already exists') ||
+    lower.includes('already exists') ||
+    lower.includes('duplicate')
+  );
+}
+
 export async function signInCustomer(
   _prevState: AuthActionState,
   formData: FormData
@@ -62,7 +81,6 @@ export async function signUpCustomer(
     fullName: formData.get('fullName'),
     email: formData.get('email'),
     password: formData.get('password'),
-    preferredLanguage: formData.get('preferredLanguage') ?? 'en',
   });
 
   if (!parsed.success) {
@@ -70,7 +88,7 @@ export async function signUpCustomer(
   }
 
   const supabase = await createSupabaseServerClient();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || 'http://localhost:3000';
+  const appUrl = getAppUrl();
 
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
@@ -79,32 +97,108 @@ export async function signUpCustomer(
       emailRedirectTo: `${appUrl}/auth/callback`,
       data: {
         full_name: parsed.data.fullName,
-        preferred_language: parsed.data.preferredLanguage,
       },
     },
   });
 
   if (error) {
-    return { error: error.message };
+    if (isDuplicateEmailError(error.message)) {
+      return { error: 'An account with this email already exists. Please log in.' };
+    }
+    return { error: 'Unable to create account. Please try again.' };
   }
 
-  if (data.user && data.session) {
-    await supabase
+  if (!data.user) {
+    return { error: 'Unable to create account. Please try again.' };
+  }
+
+  // Send email OTP code for verification
+  const { error: otpError } = await supabase.auth.signInWithOtp({
+    email: parsed.data.email,
+  });
+
+  if (otpError) {
+    // Account was created but OTP could not be sent; still guide user to OTP screen
+    // where they can request a resend
+  }
+
+  // Store full name in profile if user was created
+  if (data.user) {
+    const { error: profileError } = await supabase
       .from('profiles')
-      .update({
+      .insert({
+        id: data.user.id,
         full_name: parsed.data.fullName,
-        preferred_language: parsed.data.preferredLanguage,
-      })
-      .eq('id', data.user.id);
+        preferred_language: 'en',
+      });
 
-    revalidatePath('/', 'layout');
-    redirect('/account');
+    if (profileError) {
+      // Non-fatal: profile insert failure should not block signup flow
+      console.error('[signUpCustomer] Profile insert failed:', profileError.message);
+    }
   }
 
-  return {
-    success:
-      'Account created. Check your email for the confirmation link before signing in.',
-  };
+  revalidatePath('/', 'layout');
+  redirect(`/verify-otp?email=${encodeURIComponent(parsed.data.email)}`);
+}
+
+export async function verifyOtpCustomer(
+  _prevState: AuthActionState,
+  formData: FormData
+): Promise<AuthActionState> {
+  if (!isSupabaseConfigured()) {
+    return { error: 'Supabase environment variables are not configured yet.' };
+  }
+
+  const email = String(formData.get('email') ?? '');
+  const token = String(formData.get('token') ?? '');
+
+  if (!email || !token) {
+    return { error: 'Email and verification code are required.' };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.verifyOtp({
+    token,
+    type: 'email',
+    email,
+  });
+
+  if (error) {
+    if (isDuplicateEmailError(error.message) || error.message.includes('invalid')) {
+      return { error: 'Invalid or expired verification code. Please request a new code.' };
+    }
+    return { error: 'Unable to verify code. Please try again.' };
+  }
+
+  revalidatePath('/', 'layout');
+  redirect('/account');
+}
+
+export async function resendOtpCustomer(
+  _prevState: AuthActionState,
+  formData: FormData
+): Promise<AuthActionState> {
+  if (!isSupabaseConfigured()) {
+    return { error: 'Supabase environment variables are not configured yet.' };
+  }
+
+  const email = String(formData.get('email') ?? '');
+
+  if (!email) {
+    return { error: 'Email address is required.' };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+  });
+
+  if (error) {
+    return { error: 'Unable to resend verification code. Please try again.' };
+  }
+
+  return { success: 'A new verification code has been sent to your email.' };
 }
 
 export async function signInAdminWorkspace(

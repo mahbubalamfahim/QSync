@@ -13,6 +13,7 @@ export interface AuthContext {
   user: User | null;
   profile: Profile | null;
   orgMemberships: OrgMembershipWithOrg[];
+  emailConfirmed: boolean;
 }
 
 export async function getAuthContext(): Promise<AuthContext> {
@@ -22,6 +23,7 @@ export async function getAuthContext(): Promise<AuthContext> {
       user: null,
       profile: null,
       orgMemberships: [],
+      emailConfirmed: false,
     };
   }
 
@@ -40,6 +42,7 @@ export async function getAuthContext(): Promise<AuthContext> {
       user: null,
       profile: null,
       orgMemberships: [],
+      emailConfirmed: false,
     };
   }
 
@@ -72,5 +75,6 @@ export async function getAuthContext(): Promise<AuthContext> {
     user,
     profile: profile ?? null,
     orgMemberships,
+    emailConfirmed: Boolean(user.email_confirmed_at),
   };
 }

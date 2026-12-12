@@ -1,8 +1,8 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Lock, Mail, User } from 'lucide-react';
+import { ArrowRight, Lock, Mail, User } from 'lucide-react';
 import { signUpCustomer, type AuthActionState } from '@/app/auth/actions';
 
 interface CustomerSignupFormProps {
@@ -13,7 +13,6 @@ const initialState: AuthActionState = {};
 
 export function CustomerSignupForm({ isConfigured }: CustomerSignupFormProps) {
   const [state, formAction, isPending] = useActionState(signUpCustomer, initialState);
-  const [language, setLanguage] = useState<'en' | 'bn'>('en');
 
   return (
     <div className="space-y-6">
@@ -46,8 +45,6 @@ export function CustomerSignupForm({ isConfigured }: CustomerSignupFormProps) {
       ) : null}
 
       <form action={formAction} className="space-y-4">
-        <input type="hidden" name="preferredLanguage" value={language} />
-
         <div>
           <label htmlFor="fullName" className="block text-sm font-medium text-slate-700">
             Full name
@@ -103,40 +100,6 @@ export function CustomerSignupForm({ isConfigured }: CustomerSignupFormProps) {
             />
           </div>
         </div>
-
-        <fieldset>
-          <legend className="block text-sm font-medium text-slate-700">
-            Preferred language
-          </legend>
-          <div className="mt-1.5 grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setLanguage('en')}
-              aria-pressed={language === 'en'}
-              className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium transition ${
-                language === 'en'
-                  ? 'border-[#1452DF] bg-[#EAF0FF] text-[#1452DF]'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <span>English</span>
-              {language === 'en' ? <Check className="h-4 w-4" aria-hidden="true" /> : null}
-            </button>
-            <button
-              type="button"
-              onClick={() => setLanguage('bn')}
-              aria-pressed={language === 'bn'}
-              className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium transition ${
-                language === 'bn'
-                  ? 'border-[#1452DF] bg-[#EAF0FF] text-[#1452DF]'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <span>বাংলা (Bangla)</span>
-              {language === 'bn' ? <Check className="h-4 w-4" aria-hidden="true" /> : null}
-            </button>
-          </div>
-        </fieldset>
 
         <button
           type="submit"

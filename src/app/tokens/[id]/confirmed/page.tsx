@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { OrganizationDetailsSkeleton } from '@/components/organizations/OrganizationDetailsSkeleton';
+import { QSyncLoading } from '@/components/shared/QSyncLoading';
 import { BookingConfirmedView } from '@/components/tokens/BookingConfirmedView';
 import { getBookingConfirmationData } from '@/lib/home/data';
 
@@ -41,7 +41,7 @@ async function BookingConfirmedContent({ params }: BookingConfirmedPageProps) {
 
 export default function BookingConfirmedPage({ params }: BookingConfirmedPageProps) {
   return (
-    <Suspense fallback={<OrganizationDetailsSkeleton />}>
+    <Suspense fallback={<QSyncLoading message="Loading booking confirmation..." />}>
       <BookingConfirmedContent params={params} />
     </Suspense>
   );
