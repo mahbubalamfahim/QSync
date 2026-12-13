@@ -6,6 +6,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
+    "relay:applink": "node index.js",
+    "test": "node test.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "build": "echo 'No build step required'"

@@ -25,7 +25,7 @@ globalThis.fetch = async () => {
   return mockResponses[mockFetchMode] || mockResponses.success;
 };
 
-process.env.RELAY_SECRET = 'test-secret-key-12345';
+process.env.RELAY_SHARED_SECRET = 'test-secret-key-12345';
 process.env.APPLINK_APPLICATION_ID = 'mock-app-id';
 process.env.APPLINK_PASSWORD = 'mock-password';
 
@@ -92,7 +92,7 @@ test('Test 3: Invalid Bearer token returns 401', async () => {
 
 test('Test 4: Valid Bearer token accepts request with mock upstream', async () => {
   mockFetchMode = 'success';
-  const res = await makeRequest('POST', '/v1/sms/send', { 'X-Relay-Secret': 'test-secret-key-12345' }, { message: 'Test', destinationAddresses: ['+8801712345678'] });
+  const res = await makeRequest('POST', '/v1/sms/send', { 'Authorization': 'Bearer test-secret-key-12345' }, { message: 'Test', destinationAddresses: ['+8801712345678'] });
   assert.strictEqual(res.status, 200);
   assert.strictEqual(res.body.ok, true);
   assert.strictEqual(res.body.acceptedByGateway, true);
@@ -100,13 +100,13 @@ test('Test 4: Valid Bearer token accepts request with mock upstream', async () =
 
 test('Test 5: AppLink S1000 response correctly interpreted', async () => {
   mockFetchMode = 'success';
-  const res = await makeRequest('POST', '/v1/sms/send', { 'X-Relay-Secret': 'test-secret-key-12345' }, { message: 'Test', destinationAddresses: ['+8801712345678'] });
+  const res = await makeRequest('POST', '/v1/sms/send', { 'Authorization': 'Bearer test-secret-key-12345' }, { message: 'Test', destinationAddresses: ['+8801712345678'] });
   assert.strictEqual(res.body.statusCode, 'S1000');
 });
 
 test('Test 6: AppLink error response safely handled', async () => {
   mockFetchMode = 'error';
-  const res = await makeRequest('POST', '/v1/sms/send', { 'X-Relay-Secret': 'test-secret-key-12345' }, { message: 'Test', destinationAddresses: ['invalid'] });
+  const res = await makeRequest('POST', '/v1/sms/send', { 'Authorization': 'Bearer test-secret-key-12345' }, { message: 'Test', destinationAddresses: ['invalid'] });
   assert.strictEqual(res.status, 500);
   assert.strictEqual(res.body.ok, false);
   assert.strictEqual(res.body.acceptedByGateway, false);
@@ -115,29 +115,29 @@ test('Test 6: AppLink error response safely handled', async () => {
 
 test('Test 7: Network failure and timeout handled', async () => {
   mockFetchMode = 'timeout';
-  const res = await makeRequest('POST', '/v1/sms/send', { 'X-Relay-Secret': 'test-secret-key-12345' }, { message: 'Test', destinationAddresses: ['+8801712345678'] });
+  const res = await makeRequest('POST', '/v1/sms/send', { 'Authorization': 'Bearer test-secret-key-12345' }, { message: 'Test', destinationAddresses: ['+8801712345678'] });
   assert.strictEqual(res.status, 500);
   assert.strictEqual(res.body.ok, false);
   assert.ok(res.body.error !== undefined);
 });
 
 test('Test 8a: Empty message rejected', async () => {
-  const res = await makeRequest('POST', '/v1/sms/send', { 'X-Relay-Secret': 'test-secret-key-12345' }, { message: '', destinationAddresses: ['+8801712345678'] });
+  const res = await makeRequest('POST', '/v1/sms/send', { 'Authorization': 'Bearer test-secret-key-12345' }, { message: '', destinationAddresses: ['+8801712345678'] });
   assert.strictEqual(res.status, 400);
 });
 
 test('Test 8b: Empty destination rejected', async () => {
-  const res = await makeRequest('POST', '/v1/sms/send', { 'X-Relay-Secret': 'test-secret-key-12345' }, { message: 'Test', destinationAddresses: [] });
+  const res = await makeRequest('POST', '/v1/sms/send', { 'Authorization': 'Bearer test-secret-key-12345' }, { message: 'Test', destinationAddresses: [] });
   assert.strictEqual(res.status, 400);
 });
 
 test('Test 8c: Missing required field rejected', async () => {
-  const res = await makeRequest('POST', '/v1/sms/send', { 'X-Relay-Secret': 'test-secret-key-12345' }, { message: 'Test' });
+  const res = await makeRequest('POST', '/v1/sms/send', { 'Authorization': 'Bearer test-secret-key-12345' }, { message: 'Test' });
   assert.strictEqual(res.status, 400);
 });
 
 test('Test 8d: Invalid encoding rejected', async () => {
-  const res = await makeRequest('POST', '/v1/sms/send', { 'X-Relay-Secret': 'test-secret-key-12345' }, { message: 'Test', destinationAddresses: ['+8801712345678'], encoding: 'invalid' });
+  const res = await makeRequest('POST', '/v1/sms/send', { 'Authorization': 'Bearer test-secret-key-12345' }, { message: 'Test', destinationAddresses: ['+8801712345678'], encoding: 'invalid' });
   assert.strictEqual(res.status, 400);
 });
 

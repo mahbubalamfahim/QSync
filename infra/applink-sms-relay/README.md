@@ -18,7 +18,7 @@ A minimal, secure, independently deployable Node.js relay for AppLink SMS API.
 
 | Variable | Description |
 |----------|-------------|
-| `RELAY_SECRET` | Shared secret used for authenticating Vercel-to-VPS requests. Must be a non-empty string. |
+| `RELAY_SHARED_SECRET` | Shared secret used for authenticating Vercel-to-relay requests. Must be a non-empty string. |
 | `APPLINK_APPLICATION_ID` | AppLink application identifier (provided by AppLink). |
 | `APPLINK_PASSWORD` | AppLink password/secret for API authentication. |
 | `APPLINK_SMS_SOURCE_ADDRESS` | Optional source address for SMS (must be a valid registered sender ID). |
@@ -57,7 +57,7 @@ npm ci --omit=dev
 ### Step 4: Configure Environment
 ```bash
 cat > .env <<EOF
-RELAY_SECRET=generate-a-secure-random-string-here
+RELAY_SHARED_SECRET=generate-a-secure-random-string-here
 APPLINK_APPLICATION_ID=your-application-id
 APPLINK_PASSWORD=your-password
 APPLINK_SMS_SOURCE_ADDRESS=your-source-address
@@ -66,11 +66,14 @@ NODE_ENV=production
 EOF
 chmod 600 .env
 ```
+### Step 5: Firewall Configuration (Public Ports Only)
 
-### Step 5: Firewall Configuration
+Only ports 80 (HTTP) and 443 (HTTPS) are exposed publicly. Port 3001 is bound to `127.0.0.1` only and is **not** accessible from outside the VPS.
+
 ```bash
 sudo ufw allow OpenSSH
-sudo ufw allow 3001/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
 sudo ufw enable
 sudo ufw status
 ```
@@ -153,9 +156,13 @@ sudo systemctl restart nginx
 ```
 
 ### Step 8: Health Endpoint Verification
+
 ```bash
-curl -v http://localhost:3001/health
-curl -v https://your-domain.com/health
+# Local (via IPv4 loopback only - port 3001 is NOT publicly accessible)
+curl -v http://127.0.0.1:3001/health
+
+# Public (via HTTPS through Nginx)
+curl -v https://relay.your-domain.com/health
 ```
 
 Expected response:
@@ -169,6 +176,7 @@ Expected response:
 3. Wait for AppLink confirmation email before sending real SMS.
 
 ### Verification Commands
+
 ```bash
 # Check service status
 sudo systemctl status applink-sms-relay
@@ -179,18 +187,27 @@ sudo journalctl -u applink-sms-relay -f
 # Verify firewall
 sudo ufw status verbose
 
-# Test HTTP endpoint
+# Verify port 3001 is NOT publicly accessible (should fail from external)
+# Test from an external machine - should be unreachable:
+# curl -v http://<vps-public-ip>:3001/health
+
+# Verify port 80/443 are publicly accessible:
+curl -v http://<vps-public-ip>/health
+curl -v https://relay.your-domain.com/health
+
+# Test HTTP endpoint locally
 curl -v http://127.0.0.1:3001/health
 ```
 
 ## Security Notes
 
-- The relay only accepts requests with a valid `X-Relay-Secret` header matching `RELAY_SECRET`.
+- The relay only accepts requests with a valid `Authorization: Bearer <RELAY_SHARED_SECRET>` header.
 - All AppLink credentials remain on the VPS; the Vercel side never sees them.
 - No logs are written to disk; all sensitive data is kept in memory.
 - Use HTTPS with a valid certificate in production (requires Nginx or similar).
 - Set `.env` file permissions to `600` (owner read/write only).
-- Use a strong `RELAY_SECRET` (minimum 32 random characters).
+- Use a strong `RELAY_SHARED_SECRET` (minimum 32 random characters).
+- Port 3001 is bound to `127.0.0.1` only and is **not** accessible from outside the VPS.
 - Consider Fail2Ban for brute-force protection on the relay port.
 
 ## Testing

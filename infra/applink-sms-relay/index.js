@@ -5,9 +5,9 @@ function createApp({ fetchImpl } = {}) {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
-  const RELAY_SECRET = process.env.RELAY_SECRET;
-  if (!RELAY_SECRET) {
-    throw new Error('RELAY_SECRET environment variable is required');
+  const RELAY_SHARED_SECRET = process.env.RELAY_SHARED_SECRET;
+  if (!RELAY_SHARED_SECRET) {
+    throw new Error('RELAY_SHARED_SECRET environment variable is required');
   }
 
   function constantTimeEqual(a, b) {
@@ -26,8 +26,9 @@ function createApp({ fetchImpl } = {}) {
   });
 
   app.post('/v1/sms/send', async (req, res) => {
-    const headerSecret = req.header('X-Relay-Secret');
-    if (!headerSecret || !constantTimeEqual(headerSecret, RELAY_SECRET)) {
+    const headerSecret = req.header('authorization');
+    const expected = `Bearer ${RELAY_SHARED_SECRET}`;
+    if (!headerSecret || !constantTimeEqual(headerSecret, expected)) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
@@ -141,8 +142,8 @@ function createApp({ fetchImpl } = {}) {
 if (typeof import.meta.main === 'undefined' || import.meta.main) {
   const app = createApp();
   const PORT = process.env.PORT || 3001;
-  app.listen(PORT, () => {
-    console.log('Applink SMS relay running on port ' + PORT);
+  app.listen(PORT, '127.0.0.1', () => {
+    console.log('Applink SMS relay running on 127.0.0.1 port ' + PORT);
   });
 }
 
