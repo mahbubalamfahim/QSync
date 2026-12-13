@@ -6,6 +6,7 @@ import { LogOut } from 'lucide-react';
 import { signOut } from '@/app/auth/actions';
 import { ProfileForm } from '@/components/auth/ProfileForm';
 import { QSyncLogo } from '@/components/auth/QSyncLogo';
+import { SMSTestButton } from '@/components/auth/SMSTestButton';
 import { getAuthContext } from '@/lib/auth/session';
 
 async function AccountContent() {
@@ -54,9 +55,11 @@ async function AccountContent() {
           </form>
         </div>
 
-        <div className="mt-6">
-          <ProfileForm profile={profile} email={user.email ?? null} />
-        </div>
+          <div className="mt-6">
+            <ProfileForm profile={profile} email={user.email ?? null} />
+          </div>
+
+          <SMSTestButton isAuthenticated={true} />
       </div>
 
       {orgMemberships.length > 0 ? (
