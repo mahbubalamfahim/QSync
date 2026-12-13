@@ -42,15 +42,65 @@ export interface ApplinkSmsSendResult {
 }
 
 const sendSmsInputSchema = z.object({
-  message: z.string().trim().min(1, 'SMS message cannot be empty.'),
+  message: z.string().trim().min(1, 'SMS message cannot be empty.').max(160, 'SMS message cannot exceed 160 characters.'),
   destinationAddresses: z
     .array(z.string().trim().min(1))
-    .min(1, 'At least one destination address is required.'),
+    .min(1, 'At least one destination address is required.')
+    .max(10, 'Maximum 10 recipients per SMS request.'),
   encoding: z.enum(['0', '8', '245']).optional(),
   version: z.string().trim().min(1).optional(),
   sourceAddress: z.string().trim().min(1).optional(),
   deliveryStatusRequest: z.enum(['0', '1']).optional(),
 });
+
+const bangladeshiPhoneRegex = /^(\+880|0)?1[3-9]\d{8}$/;
+
+/**
+ * Validates and normalizes a Bangladeshi mobile number to international format (+880XXXXXXXXX).
+ * Returns null if the number is invalid.
+ */
+export function normalizeBangladeshiPhone(phone: string): string | null {
+  const trimmed = phone.trim();
+  const match = trimmed.match(bangladeshiPhoneRegex);
+  if (!match) return null;
+  const digits = match[0].replace(/^\+?880/, '').replace(/^0/, '');
+  return `+880${digits}`;
+}
+
+/**
+ * Checks whether a phone number is a valid Bangladeshi mobile number.
+ */
+export function isValidBangladeshiPhone(phone: string): boolean {
+  return normalizeBangladeshiPhone(phone) !== null;
+}
+
+/**
+ * In-memory deduplication cache for SMS sends.
+ * Key: normalized phone number + message hash. Value: timestamp of last send.
+ * Prevents duplicate SMS sends for the same logical event within the TTL window.
+ */
+const smsSendCache = new Map<string, number>();
+const SMS_DEDUP_TTL_MS = 60_000; // 1 minute
+
+function smsSendCacheKey(phone: string, message: string): string {
+  return `${phone}:${message}`;
+}
+
+function isDuplicateSms(phone: string, message: string): boolean {
+  const key = smsSendCacheKey(phone, message);
+  const lastSent = smsSendCache.get(key);
+  if (lastSent === undefined) return false;
+  if (Date.now() - lastSent > SMS_DEDUP_TTL_MS) {
+    smsSendCache.delete(key);
+    return false;
+  }
+  return true;
+}
+
+function markSmsSent(phone: string, message: string): void {
+  const key = smsSendCacheKey(phone, message);
+  smsSendCache.set(key, Date.now());
+}
 
 function shouldUseRelay(): boolean {
   const relayUrl = process.env.RELAY_URL?.trim();
@@ -95,9 +145,59 @@ export async function sendApplinkSms(
 ): Promise<ApplinkSmsSendResult> {
   assertServerOnly();
 
+  // Validate and normalize all phone numbers.
+  const normalizedAddresses: string[] = [];
+  for (const addr of input.destinationAddresses) {
+    const normalized = normalizeBangladeshiPhone(addr);
+    if (normalized === null) {
+      return {
+        ok: false,
+        acceptedByGateway: false,
+        delivered: false,
+        httpStatus: null,
+        statusCode: null,
+        statusDetail: null,
+        requestId: null,
+        error: `Invalid phone number: ${addr}. Expected Bangladeshi mobile format (e.g., +8801712345678 or 01712345678).`,
+      };
+    }
+    normalizedAddresses.push(normalized);
+  }
+
+  // Check for duplicate SMS sends (same phone + message within TTL window).
+  for (const phone of normalizedAddresses) {
+    if (isDuplicateSms(phone, input.message)) {
+      return {
+        ok: false,
+        acceptedByGateway: false,
+        delivered: false,
+        httpStatus: null,
+        statusCode: null,
+        statusDetail: null,
+        requestId: null,
+        error: `Duplicate SMS suppressed for ${phone}. A message with the same content was recently sent to this number.`,
+      };
+    }
+  }
+
   // Route through SMS relay when configured (provides static outbound IP).
   if (shouldUseRelay()) {
-    return (await sendSms(input)) as unknown as ApplinkSmsSendResult;
+    const relayInput = {
+      message: input.message,
+      destinationAddresses: normalizedAddresses,
+      encoding: input.encoding,
+      version: input.version,
+      sourceAddress: input.sourceAddress,
+      deliveryStatusRequest: input.deliveryStatusRequest,
+    };
+    const relayResult = await sendSms(relayInput);
+    // Mark as sent for dedup on relay success too.
+    if (relayResult.ok) {
+      for (const phone of normalizedAddresses) {
+        markSmsSent(phone, input.message);
+      }
+    }
+    return relayResult as unknown as ApplinkSmsSendResult;
   }
 
   const config = getApplinkSmsConfig();
@@ -131,21 +231,20 @@ export async function sendApplinkSms(
 
   const {
     message,
-    destinationAddresses,
     encoding = '0',
     version = '1.0',
     sourceAddress,
     deliveryStatusRequest,
   } = parsedInput.data;
 
-  const resolvedSourceAddress = sourceAddress ?? config.sourceAddress;
+  const resolvedSourceAddress = sourceAddress ?? config.sourceAddress ?? 'QSync';
 
   const body: Record<string, unknown> = {
     version,
     applicationId: config.applicationId,
     password: config.password,
     message,
-    destinationAddresses,
+    destinationAddresses: normalizedAddresses,
     encoding,
   };
 
@@ -188,6 +287,13 @@ export async function sendApplinkSms(
       typeof responseData?.requestId === 'string' ? responseData.requestId : null;
 
     const acceptedByGateway = response.ok && statusCode === 'S1000';
+
+    // Mark SMS as sent on gateway acceptance for duplicate prevention.
+    if (acceptedByGateway) {
+      for (const phone of normalizedAddresses) {
+        markSmsSent(phone, message);
+      }
+    }
 
     return {
       ok: acceptedByGateway,

@@ -77,6 +77,7 @@ export function BookTokenView({
     largeTextMode: largeText,
     lowDataMode,
     hasOrgAccess,
+    phone: userPhone,
   } = auth;
 
   const resolvedServiceId = initialServiceId;
@@ -226,6 +227,28 @@ export function BookTokenView({
         error?.message || 'Unable to confirm your walk-in token right now. Please try again.'
       );
       return;
+    }
+
+    // Send SMS confirmation to the user's phone number if available.
+    if (userPhone) {
+      try {
+        const smsResponse = await fetch('/api/applink/sms/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to: userPhone,
+            message: `Your QSync walk-in token ${tokenRow.token_number} is confirmed for ${selectedService.name} at ${organization.name}. Queue position: ${tokenRow.sequence_number}.`,
+          }),
+        });
+        const smsResult = await smsResponse.json();
+        if (!smsResult.ok) {
+          console.warn('[Booking] SMS not sent:', smsResult.error);
+          // Non-fatal: booking succeeded even if SMS failed.
+        }
+      } catch (smsError) {
+        console.warn('[Booking] SMS request failed:', smsError);
+        // Non-fatal: booking succeeded even if SMS request failed.
+      }
     }
 
     try {

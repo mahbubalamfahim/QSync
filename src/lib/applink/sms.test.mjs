@@ -65,10 +65,10 @@ test('sendApplinkSms direct path: AppLink error response', async () => {
     destinationAddresses: ['invalid'],
   });
 
+  assert.ok(result.error, 'Expected error for invalid phone number');
+  assert.strictEqual(result.statusCode, null);
   assert.strictEqual(result.ok, false);
   assert.strictEqual(result.acceptedByGateway, false);
-  assert.strictEqual(result.statusCode, 'S400');
-  assert.strictEqual(result.statusDetail, 'Invalid phone format');
 
   resetEnv();
   globalThis.fetch = undefined;

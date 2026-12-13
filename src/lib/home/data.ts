@@ -97,6 +97,7 @@ export interface HomeAuthSummary {
   lowDataMode: boolean;
   preferredLanguage: 'en' | 'bn';
   hasOrgAccess: boolean;
+  phone: string | null;
 }
 
 export interface CustomerHomeData {
@@ -578,6 +579,7 @@ function toAuthSummary(auth: Awaited<ReturnType<typeof getAuthContext>>): HomeAu
     lowDataMode: auth.profile?.low_data_mode ?? false,
     preferredLanguage: auth.profile?.preferred_language ?? 'en',
     hasOrgAccess: auth.orgMemberships.length > 0,
+    phone: auth.profile?.phone ?? null,
   };
 }
 
@@ -593,6 +595,7 @@ export async function getExploreOrganizationsData(): Promise<ExploreOrganization
         lowDataMode: false,
         preferredLanguage: 'en',
         hasOrgAccess: false,
+        phone: null,
       },
       organizations: [],
       loadError: null,
@@ -622,6 +625,7 @@ export const getOrganizationDetailsData = cache(async function getOrganizationDe
     lowDataMode: false,
     preferredLanguage: 'en',
     hasOrgAccess: false,
+    phone: null,
   };
 
   if (!isSupabaseConfigured()) {
@@ -876,6 +880,7 @@ export async function getCustomerHomeData(): Promise<CustomerHomeData> {
         lowDataMode: false,
         preferredLanguage: 'en',
         hasOrgAccess: false,
+        phone: null,
       },
       organizations: [],
       activeToken: null,
@@ -1075,6 +1080,7 @@ export const getBookingConfirmationData = cache(async function getBookingConfirm
     lowDataMode: false,
     preferredLanguage: 'en',
     hasOrgAccess: false,
+    phone: null,
   };
 
   if (!isSupabaseConfigured()) {
@@ -1269,6 +1275,7 @@ export async function getMyBookingsData(): Promise<MyBookingsData> {
     lowDataMode: false,
     preferredLanguage: 'en',
     hasOrgAccess: false,
+    phone: null,
   };
 
   if (!isSupabaseConfigured()) {
@@ -1396,6 +1403,7 @@ export async function getNotificationsPageData(): Promise<NotificationsPageData>
     lowDataMode: false,
     preferredLanguage: 'en',
     hasOrgAccess: false,
+    phone: null,
   };
 
   if (!isSupabaseConfigured()) {
