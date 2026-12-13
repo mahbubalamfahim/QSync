@@ -39,6 +39,12 @@ export interface ApplinkSmsSendResult {
   statusDetail: string | null;
   requestId: string | null;
   error: string | null;
+  /**
+   * The public outbound IP address observed from this server when making the
+   * AppLink SMS request. Used to diagnose IP allowlist issues with AppLink.
+   * Collected immediately before the SMS request is dispatched.
+   */
+  outboundIp: string | null;
 }
 
 const sendSmsInputSchema = z.object({
@@ -159,6 +165,7 @@ export async function sendApplinkSms(
         statusDetail: null,
         requestId: null,
         error: `Invalid phone number: ${addr}. Expected Bangladeshi mobile format (e.g., +8801712345678 or 01712345678).`,
+        outboundIp: null,
       };
     }
     normalizedAddresses.push(normalized);
@@ -176,6 +183,7 @@ export async function sendApplinkSms(
         statusDetail: null,
         requestId: null,
         error: `Duplicate SMS suppressed for ${phone}. A message with the same content was recently sent to this number.`,
+        outboundIp: null,
       };
     }
   }
@@ -212,6 +220,7 @@ export async function sendApplinkSms(
       requestId: null,
       error:
         'AppLink SMS is not configured. Set APPLINK_APPLICATION_ID and APPLINK_PASSWORD on the server.',
+      outboundIp: null,
     };
   }
 
@@ -226,6 +235,7 @@ export async function sendApplinkSms(
       statusDetail: null,
       requestId: null,
       error: parsedInput.error.issues[0]?.message ?? 'Invalid SMS request parameters.',
+      outboundIp: null,
     };
   }
 
@@ -257,6 +267,22 @@ export async function sendApplinkSms(
   }
 
   const fetchToUse = fetchImpl ?? fetch;
+
+  // Capture the outbound IP address as seen from this server, so we can
+  // diagnose IP allowlist issues with AppLink. Collected immediately before
+  // the SMS request so it reflects the same egress IP.
+  let observedIp: string | null = null;
+  try {
+    const ipResponse = await fetch('https://api.ipify.org', {
+      method: 'GET',
+      headers: { Accept: 'text/plain' },
+    });
+    if (ipResponse.ok) {
+      observedIp = (await ipResponse.text()).trim();
+    }
+  } catch {
+    // IP lookup failure should not block the SMS attempt.
+  }
 
   try {
     const response = await fetchToUse(APPLINK_SMS_ENDPOINT, {
@@ -306,6 +332,7 @@ export async function sendApplinkSms(
       error: acceptedByGateway
         ? null
         : statusDetail || `AppLink SMS gateway rejected request (HTTP ${response.status}).`,
+      outboundIp: observedIp,
     };
   } catch (error) {
     const messageText =
@@ -322,6 +349,7 @@ export async function sendApplinkSms(
       statusDetail: null,
       requestId: null,
       error: messageText,
+      outboundIp: observedIp,
     };
   }
 }
