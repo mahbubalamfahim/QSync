@@ -24,7 +24,7 @@ export function QSyncLoading({
       aria-label={message}
       className={className}
     >
-      <div className="flex flex-col items-center justify-center gap-4 md:gap-6 text-center w-full max-w-[1200px] mx-auto">
+      <div className="flex flex-col items-center justify-center gap-4 md:gap-6 text-center w-full max-w-300 mx-auto">
         {/* Header with logo and tagline */}
         <div className="flex flex-col items-center gap-3 md:gap-4">
           <Link href="/" className="flex items-center gap-2.5">
@@ -43,7 +43,7 @@ export function QSyncLoading({
         </div>
 
         {/* Central Queue Visualization SVG */}
-        <div className="relative w-full max-w-[900px] md:max-w-[1000px] aspect-[1200/675] md:aspect-[1200/420]">
+        <div className="relative w-full max-w-225 md:max-w-250 aspect-1200/675 md:aspect-1200/420">
           <svg 
             className="w-full h-full"
             viewBox="0 0 1200 675" 
