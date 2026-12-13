@@ -26,6 +26,8 @@ function createApp({ fetchImpl } = {}) {
   });
 
   app.post('/v1/sms/send', async (req, res) => {
+    console.log(`[RELAY] ${req.method} ${req.url} from ${req.socket.remoteAddress}`);
+
     const headerSecret = req.header('authorization');
     const expected = `Bearer ${RELAY_SHARED_SECRET}`;
     if (!headerSecret || !constantTimeEqual(headerSecret, expected)) {

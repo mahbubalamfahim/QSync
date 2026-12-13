@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "relay:applink": "node index.js",
+    "relay:applink": "node --env-file=.env index.js",
     "test": "node test.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
