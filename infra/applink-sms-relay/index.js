@@ -21,16 +21,27 @@ function createApp({ fetchImpl } = {}) {
 
   const fetchToUse = fetchImpl || globalThis.fetch || fetch;
 
+  app.use((req, res, next) => {
+    const start = Date.now();
+    res.on('finish', () => {
+      console.log(`[RELAY] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${Date.now() - start}ms) from ${req.socket.remoteAddress}`);
+    });
+    next();
+  });
+
   app.get('/health', (req, res) => {
     res.json({ status: 'ok' });
   });
 
+
   app.post('/v1/sms/send', async (req, res) => {
     console.log(`[RELAY] ${req.method} ${req.url} from ${req.socket.remoteAddress}`);
+    console.log(`[RELAY] headers: ${JSON.stringify(req.headers)}`);
 
     const headerSecret = req.header('authorization');
     const expected = `Bearer ${RELAY_SHARED_SECRET}`;
     if (!headerSecret || !constantTimeEqual(headerSecret, expected)) {
+      console.log(`[RELAY] ${req.method} ${req.url} -> 401 Unauthorized (header mismatch)`);
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
@@ -136,6 +147,14 @@ function createApp({ fetchImpl } = {}) {
         error: messageText,
       });
     }
+  });
+
+  // Catch-all 404 handler for unmatched routes
+  app.use((req, res) => {
+    res.status(404).json({
+      error: `Not found: ${req.method} ${req.originalUrl}`,
+      available: 'POST /v1/sms/send',
+    });
   });
 
   return app;
