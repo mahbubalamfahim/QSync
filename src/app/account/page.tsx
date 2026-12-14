@@ -7,6 +7,8 @@ import { signOut } from '@/app/auth/actions';
 import { ProfileForm } from '@/components/auth/ProfileForm';
 import { QSyncLogo } from '@/components/auth/QSyncLogo';
 import { SMSTestButton } from '@/components/auth/SMSTestButton';
+import { SubscriptionDemo } from '@/components/auth/SubscriptionDemo';
+import { SubscriptionDemo } from '@/components/auth/SubscriptionDemo';
 import { getAuthContext } from '@/lib/auth/session';
 
 async function AccountContent() {
@@ -59,7 +61,13 @@ async function AccountContent() {
             <ProfileForm profile={profile} email={user.email ?? null} />
           </div>
 
-          <SMSTestButton isAuthenticated={true} />
+          <div className="flex flex-col gap-4 md:flex-row">
+            <div className="flex flex-col gap-4 md:flex-row">
+            <SMSTestButton isAuthenticated={true} />
+            <SubscriptionDemo isAuthenticated={true} />
+          </div>
+            <SubscriptionDemo isAuthenticated={true} />
+          </div>
       </div>
 
       {orgMemberships.length > 0 ? (

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Send } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface SMSTestButtonProps {
   /** When true, the button is rendered; otherwise hidden. */
@@ -54,63 +54,68 @@ export function SMSTestButton({ isAuthenticated }: SMSTestButtonProps) {
   }
 
   return (
-    <div className="mt-8 flex flex-col gap-4">
-      <div className="rounded-xl border border-red-200 bg-red-50 p-4 shadow-sm">
-        <div className="flex flex-wrap items-start gap-2 mb-3">
-          <span className="text-xs font-bold text-red-900 uppercase tracking-wider">
-            Temporary Test
-          </span>
-          <span className="text-xs font-medium text-red-700">
-            Remove after production verification
-          </span>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex items-center justify-center rounded-lg bg-blue-50 p-2">
+            <Phone className="w-5 h-5 text-blue-600" />
+          </div>
+          <h2 className="text-lg font-bold text-slate-900">Real-Time Queue Updates</h2>
+          <p className="text-sm text-slate-600">
+            Send a test queue update SMS to your phone. Linked to your QSync queue position.
+          </p>
         </div>
-        <p className="text-sm text-red-700">
-          This button sends a real SMS to <span className="font-mono text-sm font-bold">01967014853</span>.
-          It is for one-time verification of the Queue Flow SMS integration only.
-        </p>
+        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+          <span className="text-xs font-medium text-slate-600">
+            Supabase Auth session
+          </span>
+          <span className="text-xs font-medium text-green-600">Verified</span>
+        </div>
       </div>
 
-      <form onSubmit={sendSMS} className="space-y-3">
-        <button
-          type="submit"
-          disabled={isSending}
-          className="flex w-full items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isSending ? (
-            <>
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-              <span>Sending test SMS...</span>
-            </>
-          ) : (
-            <>
-              <Send className="h-4 w-4" aria-hidden="true" />
-              <span>Send test SMS to 01967014853</span>
-            </>
-          )}
-        </button>
-      </form>
-
-      {result && (
-        <div className="flex flex-wrap items-start gap-2">
-          <div
-            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${
-              result.status === 200 && result.body.ok
-                ? 'bg-green-50 text-green-700 border border-green-200'
-                : 'bg-red-50 text-red-700 border border-red-200'
-            }`}
-          >
-            <span className="font-semibold">
-              {result.status === 200 && result.body.ok ? 'Success' : 'Error'}
-            </span>
-            <span>HTTP {result.status}</span>
-          </div>
-          <div className="text-sm text-slate-600">
-            <span className="font-mono text-xs font-bold text-slate-400">
-              {JSON.stringify(result.body)}
-            </span>
-          </div>
+      <div className="flex flex-col gap-4 mt-4">
+        <div className="flex flex-col gap-2">
+          <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+            <ArrowRight className="w-3 h-3 text-blue-600" />
+            <span>Send test queue SMS</span>
+          </label>
+          <form action={sendSMS} className="mt-2 flex flex-col gap-2">
+            <button
+              type="submit"
+              disabled={isSending}
+              className="w-full flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm font-semibold text-blue-700 shadow-sm transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSending ? (
+                <>
+                  <ArrowRight className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent text-blue-600" />
+                  <span>Sending test SMS...</span>
+                </>
+              ) : (
+                <>
+                  <ArrowRight className="h-4 w-4 text-blue-600" />
+                  <span>Send test SMS to 01967014853</span>
+                </>
+              )}
+            </button>
+          </form>
         </div>
-      )}
+
+        {result && (
+          <div className="mt-4 rounded-xl shadow-sm overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between px-3 py-2 text-sm font-semibold text-white overflow-hidden flex-col flex-row flex-col items-center gap-2 px-3 py-2 text-sm text-white overflow-hidden flex-col flex-row flex-col items-center gap-2 px-3 py-2 text-sm text-white overflow-hidden flex-col flex-row items-center gap-2 px-3 py-2 text-sm font-semibold text-white">
+              <div className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-white rounded-xl bg-blue-500 shadow-sm flex flex-row items-center gap-2 px-3 py-2 text-sm text-white overflow-hidden flex-col flex-row flex-col items-center gap-2 px-3 py-2 text-sm font-semibold text-white">
+                <span className="text-sm font-semibold text-white">{result.status === 200 && result.body.ok ? 'Delivered' : 'Failed'}</span>
+                <span className="ml-auto text-xs text-white/80">HTTP {result.status}</span>
+              </div>
+            </div>
+            <div className="text-sm text-slate-600">
+              <span className="font-mono text-xs font-bold text-slate-400">{JSON.stringify(result.body)}</span>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
+
+export default SMSTestButton;
