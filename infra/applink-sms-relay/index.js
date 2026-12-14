@@ -36,14 +36,15 @@ function createApp({ fetchImpl } = {}) {
 
   app.post('/v1/sms/send', async (req, res) => {
     console.log(`[RELAY] ${req.method} ${req.url} from ${req.socket.remoteAddress}`);
-    console.log(`[RELAY] headers: ${JSON.stringify(req.headers)}`);
 
     const headerSecret = req.header('authorization');
     const expected = `Bearer ${RELAY_SHARED_SECRET}`;
-    if (!headerSecret || !constantTimeEqual(headerSecret, expected)) {
-      console.log(`[RELAY] ${req.method} ${req.url} -> 401 Unauthorized (header mismatch)`);
+    const authOk = !!headerSecret && constantTimeEqual(headerSecret, expected);
+    if (!authOk) {
+      console.log(`[RELAY] ${req.method} ${req.url} -> 401 Unauthorized`);
       return res.status(401).json({ error: 'Unauthorized' });
     }
+    console.log(`[RELAY] ${req.method} ${req.url} -> auth ok`);
 
     const inputSchema = z.object({
       message: z.string().trim().min(1, 'SMS message cannot be empty.'),
@@ -122,7 +123,9 @@ function createApp({ fetchImpl } = {}) {
       const statusDetail = typeof responseData?.statusDetail === 'string' ? responseData.statusDetail : null;
       const requestId = typeof responseData?.requestId === 'string' ? responseData.requestId : null;
 
-      const acceptedByGateway = response.ok && statusCode === 'S1000';
+    const acceptedByGateway = response.ok && statusCode === 'S1000';
+
+      console.log(`[RELAY] ${req.method} ${req.url} -> AppLink HTTP ${response.status}, statusCode=${statusCode}, statusDetail=${statusDetail ?? 'null'}, acceptedByGateway=${acceptedByGateway}`);
 
       return res.status(acceptedByGateway ? 200 : 500).json({
         ok: acceptedByGateway,
@@ -135,6 +138,7 @@ function createApp({ fetchImpl } = {}) {
         error: acceptedByGateway ? null : (statusDetail || `AppLink SMS gateway rejected request (HTTP ${response.status})`),
       });
     } catch (error) {
+      console.log(`[RELAY] ${req.method} ${req.url} -> AppLink exception: ${error.name} ${error.message}`);
       const messageText = error.name === 'TimeoutError' ? 'AppLink SMS request timed out.' : 'Failed to reach AppLink SMS gateway.';
       return res.status(500).json({
         ok: false,
