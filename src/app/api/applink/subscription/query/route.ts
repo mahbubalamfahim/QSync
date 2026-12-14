@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 
-const APPLINK_SUBSCRIPTION_QUERY_URL =
-  'https://api.applink.com.bd/subscription/query-base';
+const RELAY_URL = process.env.RELAY_URL;
+const RELAY_SHARED_SECRET = process.env.RELAY_SHARED_SECRET;
 
-export interface SubscriptionQueryResponse {
+interface SubscriptionQueryResponse {
   ok: boolean;
   baseSize?: string;
   version?: string;
@@ -19,6 +19,7 @@ export interface SubscriptionQueryResponse {
  * Expects JSON body: {} (empty, no body fields required)
  * Requires authentication via RELAY_SHARED_SECRET. Never exposes
  * AppLink credentials to the client.
+ * Routes through the SMS relay (RELAY_URL) which holds AppLink credentials.
  */
 export async function POST(request: Request): Promise<Response> {
   // Require authentication - only signed-in / relay-authenticated users can query
@@ -39,11 +40,20 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  const relayUrl = process.env.RELAY_URL;
+  if (!relayUrl) {
+    return NextResponse.json(
+      { ok: false, error: 'Relay URL is not configured on the server.' },
+      { status: 503 }
+    );
+  }
+
   try {
-    const response = await fetch(APPLINK_SUBSCRIPTION_QUERY_URL, {
+    const response = await fetch(`${relayUrl}/v1/subscription/query-base`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json;charset=utf-8',
+        Authorization: `Bearer ${relaySecret}`,
       },
       body: JSON.stringify({}),
       cache: 'no-store',
@@ -90,7 +100,7 @@ export async function POST(request: Request): Promise<Response> {
     );
   } catch (error) {
     const messageText =
-      error instanceof Error ? error.message : 'Failed to reach AppLink subscription query API.';
+      error instanceof Error ? error.message : 'Failed to reach AppLink subscription query API via relay.';
     return NextResponse.json(
       { ok: false, error: messageText },
       { status: 502 }

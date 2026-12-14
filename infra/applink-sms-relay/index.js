@@ -33,14 +33,12 @@ function createApp({ fetchImpl } = {}) {
     res.json({ status: 'ok' });
   });
 
-
   app.post('/v1/sms/send', async (req, res) => {
     console.log(`[RELAY] ${req.method} ${req.url} from ${req.socket.remoteAddress}`);
 
     const headerSecret = req.header('authorization');
     const expected = `Bearer ${RELAY_SHARED_SECRET}`;
-    const authOk = !!headerSecret && constantTimeEqual(headerSecret, expected);
-    if (!authOk) {
+    if (!headerSecret || !constantTimeEqual(headerSecret, expected)) {
       console.log(`[RELAY] ${req.method} ${req.url} -> 401 Unauthorized`);
       return res.status(401).json({ error: 'Unauthorized' });
     }
@@ -55,17 +53,9 @@ function createApp({ fetchImpl } = {}) {
       deliveryStatusRequest: z.enum(['0', '1']).optional(),
     });
 
-    let parsedInput;
-    try {
-      parsedInput = inputSchema.parse(req.body);
-    } catch (error) {
-      return res.status(400).json({ error: error.message });
-    }
-
     const config = {
-      applicationId: process.env.APPLINK_APPLICATION_ID?.trim(),
-      password: process.env.APPLINK_PASSWORD?.trim(),
-      sourceAddress: process.env.APPLINK_SMS_SOURCE_ADDRESS?.trim(),
+      applicationId: parsedInput.applicationId,
+      password: parsedInput.password,
     };
 
     if (!config.applicationId || !config.password) {
@@ -123,7 +113,7 @@ function createApp({ fetchImpl } = {}) {
       const statusDetail = typeof responseData?.statusDetail === 'string' ? responseData.statusDetail : null;
       const requestId = typeof responseData?.requestId === 'string' ? responseData.requestId : null;
 
-    const acceptedByGateway = response.ok && statusCode === 'S1000';
+      const acceptedByGateway = response.ok && statusCode === 'S1000';
 
       console.log(`[RELAY] ${req.method} ${req.url} -> AppLink HTTP ${response.status}, statusCode=${statusCode}, statusDetail=${statusDetail ?? 'null'}, acceptedByGateway=${acceptedByGateway}`);
 
@@ -153,11 +143,92 @@ function createApp({ fetchImpl } = {}) {
     }
   });
 
+  app.post('/v1/subscription/query-base', async (req, res) => {
+    console.log(`[RELAY] ${req.method} ${req.url} from ${req.socket.remoteAddress}`);
+
+    const headerSecret = req.header('authorization');
+    const expected = `Bearer ${RELAY_SHARED_SECRET}`;
+    if (!headerSecret || !constantTimeEqual(headerSecret, expected)) {
+      console.log(`[RELAY] ${req.method} ${req.url} -> 401 Unauthorized`);
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    console.log(`[RELAY] ${req.method} ${req.url} -> auth ok`);
+
+    const inputSchema = z.object({
+      applicationId: z.string().min(1, 'applicationId is required'),
+      password: z.string().min(1, 'password is required'),
+    });
+
+    let parsedInput: z.infer<typeof inputSchema>;
+    const config = {
+      applicationId: parsedInput.applicationId,
+      password: parsedInput.password,
+    };
+
+    if (!config.applicationId || !config.password) {
+      return res.status(500).json({ error: 'AppLink subscription query not configured' });
+    }
+
+    try {
+      const response = await fetchToUse('https://api.applink.com.bd/subscription/query-base', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json;charset=utf-8',
+        },
+        body: JSON.stringify({
+          applicationId: config.applicationId,
+          password: config.password,
+        }),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(10000),
+      });
+
+      let responseData = null;
+      try {
+        const json = await response.json();
+        if (json && typeof json === 'object' && !Array.isArray(json)) {
+          responseData = json;
+        }
+      } catch {
+        responseData = null;
+      }
+
+      const statusCode = typeof responseData?.statusCode === 'string' ? responseData.statusCode : null;
+      const statusDetail = typeof responseData?.statusDetail === 'string' ? responseData.statusDetail : null;
+      const requestId = typeof responseData?.requestId === 'string' ? responseData.requestId : null;
+
+      const acceptedByGateway = response.ok && statusCode === 'S1000';
+
+      return res.status(acceptedByGateway ? 200 : 500).json({
+        ok: acceptedByGateway,
+        acceptedByGateway,
+        delivered: false,
+        httpStatus: response.status,
+        statusCode,
+        statusDetail,
+        requestId,
+        error: acceptedByGateway ? null : (statusDetail || `AppLink subscription query failed (HTTP ${response.status})`),
+      });
+    } catch (error) {
+      const messageText = error.name === 'TimeoutError' ? 'AppLink subscription query request timed out.' : 'Failed to reach AppLink subscription query gateway.';
+      return res.status(500).json({
+        ok: false,
+        acceptedByGateway: false,
+        delivered: false,
+        httpStatus: null,
+        statusCode: null,
+        statusDetail: null,
+        requestId: null,
+        error: messageText,
+      });
+    }
+  });
+
   // Catch-all 404 handler for unmatched routes
   app.use((req, res) => {
     res.status(404).json({
       error: `Not found: ${req.method} ${req.originalUrl}`,
-      available: 'POST /v1/sms/send',
+      available: 'POST /v1/sms/send, POST /v1/subscription/query-base',
     });
   });
 
@@ -168,7 +239,7 @@ if (typeof import.meta.main === 'undefined' || import.meta.main) {
   const app = createApp();
   const PORT = process.env.PORT || 3001;
   app.listen(PORT, '127.0.0.1', () => {
-    console.log('Applink SMS relay running on 127.0.0.1 port ' + PORT);
+    console.log(`QSync SMS Relay listening on http://127.0.0.1:${PORT}`);
   });
 }
 
