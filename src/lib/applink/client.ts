@@ -104,7 +104,8 @@ export async function sendSms(input: SendSmsInput): Promise<SendSmsResult> {
     }
 
     return await response.json();
-  } catch {
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
     return {
       ok: false,
       acceptedByGateway: false,
@@ -113,7 +114,7 @@ export async function sendSms(input: SendSmsInput): Promise<SendSmsResult> {
       statusCode: null,
       statusDetail: null,
       requestId: null,
-      error: 'Failed to reach SMS relay.',
+      error: `Failed to send SMS relay: ${errorMessage}`,
     };
   }
 }

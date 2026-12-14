@@ -93,7 +93,7 @@ test('sendApplinkSms relay path: timeout', async () => {
 
   assert.strictEqual(result.ok, false);
   assert.strictEqual(result.acceptedByGateway, false);
-  assert.strictEqual(result.error, 'Failed to reach SMS relay.');
+  assert.strictEqual(result.error, 'Failed to send SMS relay: Request timed out');
 
   resetEnv();
   globalThis.fetch = undefined;
