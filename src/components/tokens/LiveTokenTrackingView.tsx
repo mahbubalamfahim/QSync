@@ -95,6 +95,35 @@ function computeArrivalTimeLabel(
   return formatDhakaTime(new Date(baseMs + estimatedWaitMinutes * 60_000).toISOString());
 }
 
+function queueLoadLabel(load: 'low' | 'moderate' | 'high' | 'paused'): string {
+  if (load === 'paused') return 'Paused';
+  return load.charAt(0).toUpperCase() + load.slice(1);
+}
+
+function queueLoadColor(load: 'low' | 'moderate' | 'high' | 'paused'): string {
+  switch (load) {
+    case 'low':
+      return 'text-emerald-700';
+    case 'moderate':
+      return 'text-amber-700';
+    case 'high':
+      return 'text-rose-700';
+    default:
+      return 'text-slate-500';
+  }
+}
+
+function confidenceColor(confidence: 'high' | 'medium' | 'low'): string {
+  switch (confidence) {
+    case 'high':
+      return 'text-emerald-700';
+    case 'medium':
+      return 'text-amber-700';
+    default:
+      return 'text-rose-700';
+  }
+}
+
 export function LiveTokenTrackingView({
   data,
   tokenId,
@@ -199,6 +228,7 @@ export function LiveTokenTrackingView({
   const arrivalTimeLabel = confirmation
     ? computeArrivalTimeLabel(renderedAtIso, confirmation.estimatedWaitMinutes)
     : null;
+  const smartEta = confirmation?.smartQueueEta ?? null;
   const lastUpdatedLabel = formatDhakaTime(confirmation?.lastUpdatedAt ?? null);
 
   return (
@@ -523,10 +553,55 @@ export function LiveTokenTrackingView({
                     </p>
                   </div>
                 </div>
-              </div>
-            </section>
+                </div>
+              </section>
 
-            {/* Actions (View digital ticket -> Page 13) */}
+              {/* Smart Queue ETA */}
+              <section
+                aria-label="Smart queue ETA"
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"
+              >
+                <div className="flex items-start gap-3">
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#1452DF]" aria-hidden="true" />
+                  <div>
+                    <p className="text-xs text-slate-500">Estimated waiting time</p>
+                    <p className="mt-0.5 text-sm font-bold text-slate-900">
+                      {smartEta && smartEta.estimatedWaitMinutes !== null
+                        ? smartEta.estimatedWaitMinutes === 0
+                          ? 'Your turn now'
+                          : `${smartEta.estimatedWaitMinutes} min`
+                        : 'Unavailable'}
+                    </p>
+                    <p className="text-[11px] text-slate-500">{smartEta?.explanation ?? ''}</p>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs sm:text-sm">
+                  <div>
+                    <p className="text-slate-500">Queue load</p>
+                    <p className={`font-bold ${queueLoadColor(smartEta?.queueLoad ?? 'low')}`}>
+                      {queueLoadLabel(smartEta?.queueLoad ?? 'low')}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-slate-500">Confidence</p>
+                    <p className={`font-bold ${confidenceColor(smartEta?.confidence ?? 'low')}`}>
+                      {smartEta?.confidence ?? 'Low'}
+                    </p>
+                  </div>
+                </div>
+                {smartEta?.usesHistoricalAverage && (
+                  <p className="mt-2 text-[11px] text-slate-500">
+                    Based on real service history ({smartEta.completedTokenCount} completed visits).
+                  </p>
+                )}
+                {!smartEta && (
+                  <p className="mt-2 text-[11px] text-slate-500">
+                    Queue estimate unavailable for this token.
+                  </p>
+                )}
+              </section>
+
+              {/* Actions (View digital ticket -> Page 13) */}
             <section
               aria-label="Ticket actions"
               className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"

@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 const RELAY_URL = process.env.RELAY_URL;
 const RELAY_SHARED_SECRET = process.env.RELAY_SHARED_SECRET;
 
 interface SubscriptionQueryResponse {
   ok: boolean;
-  baseSize?: string;
-  version?: string;
+  baseSize?: string | null;
+  version?: string | null;
   statusCode?: string | null;
   statusDetail?: string | null;
   requestId?: string | null;
@@ -16,44 +17,48 @@ interface SubscriptionQueryResponse {
 /**
  * POST /api/applink/subscription/query
  * Server-side endpoint to query subscription base info via AppLink.
- * Expects JSON body: {} (empty, no body fields required)
- * Requires authentication via RELAY_SHARED_SECRET. Never exposes
- * AppLink credentials to the client.
- * Routes through the SMS relay (RELAY_URL) which holds AppLink credentials.
+ *
+ * Authentication: the signed-in user's Supabase session (session cookie).
+ * The browser never sends RELAY_SHARED_SECRET or AppLink credentials.
+ * The route calls the SMS relay server-side; the relay holds AppLink
+ * credentials in its own environment and calls the AppLink gateway.
+ * Expects JSON body: {} (empty, no body fields required).
  */
-export async function POST(request: Request): Promise<Response> {
-  // Require authentication - only signed-in / relay-authenticated users can query
-  const relaySecret = process.env.RELAY_SHARED_SECRET;
-  if (!relaySecret) {
-    return NextResponse.json(
-      { ok: false, error: 'Subscription query service is not configured on the server.' },
-      { status: 503 }
-    );
-  }
+export async function POST(): Promise<Response> {
+  // Authenticate the signed-in user via Supabase session (server-side cookies).
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
 
-  const authHeader = request.headers.get('authorization');
-  const expected = `Bearer ${relaySecret}`;
-  if (!authHeader || authHeader !== expected) {
+  if (authError || !user) {
     return NextResponse.json(
       { ok: false, error: 'Authentication required to query subscription.' },
       { status: 401 }
     );
   }
 
-  const relayUrl = process.env.RELAY_URL;
-  if (!relayUrl) {
+  if (!RELAY_URL) {
     return NextResponse.json(
-      { ok: false, error: 'Relay URL is not configured on the server.' },
+      { ok: false, error: 'Subscription query service is not configured on the server.' },
+      { status: 503 }
+    );
+  }
+
+  if (!RELAY_SHARED_SECRET) {
+    return NextResponse.json(
+      { ok: false, error: 'Subscription query service is not configured on the server.' },
       { status: 503 }
     );
   }
 
   try {
-    const response = await fetch(`${relayUrl}/v1/subscription/query-base`, {
+    const response = await fetch(`${RELAY_URL}/v1/subscription/query-base`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json;charset=utf-8',
-        Authorization: `Bearer ${relaySecret}`,
+        Authorization: `Bearer ${RELAY_SHARED_SECRET}`,
       },
       body: JSON.stringify({}),
       cache: 'no-store',
@@ -70,34 +75,31 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const statusCode =
-      typeof responseData?.statusCode === 'string'
-        ? responseData.statusCode
-        : null;
+      typeof responseData?.statusCode === 'string' ? responseData.statusCode : null;
     const statusDetail =
-      typeof responseData?.statusDetail === 'string'
-        ? responseData.statusDetail
-        : null;
+      typeof responseData?.statusDetail === 'string' ? responseData.statusDetail : null;
     const requestId =
-      typeof responseData?.requestId === 'string'
-        ? responseData.requestId
-        : null;
+      typeof responseData?.requestId === 'string' ? responseData.requestId : null;
+    const baseSize =
+      typeof responseData?.baseSize === 'string' ? responseData.baseSize : null;
+    const version =
+      typeof responseData?.version === 'string' ? responseData.version : null;
 
     const acceptedByGateway = response.ok && statusCode === 'S1000';
 
-    return NextResponse.json(
-      {
-        ok: acceptedByGateway,
-        baseSize: responseData?.baseSize ?? null,
-        version: responseData?.version ?? null,
-        statusCode,
-        statusDetail,
-        requestId,
-        error: acceptedByGateway
-          ? null
-          : statusDetail || `AppLink subscription query failed (HTTP ${response.status})`,
-      },
-      { status: acceptedByGateway ? 200 : 502 }
-    );
+    const result: SubscriptionQueryResponse = {
+      ok: acceptedByGateway,
+      baseSize,
+      version,
+      statusCode,
+      statusDetail,
+      requestId,
+      error: acceptedByGateway
+        ? null
+        : statusDetail || `AppLink subscription query failed (HTTP ${response.status})`,
+    };
+
+    return NextResponse.json(result, { status: acceptedByGateway ? 200 : 502 });
   } catch (error) {
     const messageText =
       error instanceof Error ? error.message : 'Failed to reach AppLink subscription query API via relay.';

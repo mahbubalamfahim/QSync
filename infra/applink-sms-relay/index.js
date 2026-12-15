@@ -53,15 +53,11 @@ function createApp({ fetchImpl } = {}) {
       deliveryStatusRequest: z.enum(['0', '1']).optional(),
     });
 
-    const config = {
-      applicationId: parsedInput.applicationId,
-      password: parsedInput.password,
-    };
-
-    if (!config.applicationId || !config.password) {
-      return res.status(500).json({ error: 'AppLink SMS not configured' });
+    const parseResult = inputSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      console.log(`[RELAY] ${req.method} ${req.url} -> 400 validation failure`);
+      return res.status(400).json({ error: parseResult.error.issues[0]?.message || 'Invalid SMS request.' });
     }
-
     const {
       message,
       destinationAddresses,
@@ -69,12 +65,21 @@ function createApp({ fetchImpl } = {}) {
       version = '1.0',
       sourceAddress: providedSourceAddress,
       deliveryStatusRequest,
-    } = parsedInput;
+    } = parseResult.data;
+
+    // AppLink credentials live on the relay (server-only). Never accept them
+    // from the caller; that would leak secrets across the network.
+    const applicationId = process.env.APPLINK_APPLICATION_ID;
+    const password = process.env.APPLINK_PASSWORD;
+    if (!applicationId || !password) {
+      console.log(`[RELAY] ${req.method} ${req.url} -> 500 AppLink SMS not configured`);
+      return res.status(500).json({ error: 'AppLink SMS not configured' });
+    }
 
     const body = {
       version,
-      applicationId: config.applicationId,
-      password: config.password,
+      applicationId,
+      password,
       message,
       destinationAddresses,
       encoding,
@@ -154,18 +159,11 @@ function createApp({ fetchImpl } = {}) {
     }
     console.log(`[RELAY] ${req.method} ${req.url} -> auth ok`);
 
-    const inputSchema = z.object({
-      applicationId: z.string().min(1, 'applicationId is required'),
-      password: z.string().min(1, 'password is required'),
-    });
-
-    let parsedInput: z.infer<typeof inputSchema>;
-    const config = {
-      applicationId: parsedInput.applicationId,
-      password: parsedInput.password,
-    };
-
-    if (!config.applicationId || !config.password) {
+    // AppLink credentials live on the relay (server-only).
+    const applicationId = process.env.APPLINK_APPLICATION_ID;
+    const password = process.env.APPLINK_PASSWORD;
+    if (!applicationId || !password) {
+      console.log(`[RELAY] ${req.method} ${req.url} -> 500 AppLink subscription query not configured`);
       return res.status(500).json({ error: 'AppLink subscription query not configured' });
     }
 
@@ -176,8 +174,8 @@ function createApp({ fetchImpl } = {}) {
           'Content-Type': 'application/json;charset=utf-8',
         },
         body: JSON.stringify({
-          applicationId: config.applicationId,
-          password: config.password,
+          applicationId,
+          password,
         }),
         cache: 'no-store',
         signal: AbortSignal.timeout(10000),

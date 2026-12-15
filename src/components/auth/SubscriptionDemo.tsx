@@ -81,7 +81,7 @@ export function SubscriptionDemo({ isAuthenticated }: SubscriptionDemoProps) {
             <ArrowRight className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
             <span>Check Queue Status</span>
           </label>
-          <form action={querySubscription} className="mt-2 flex flex-col gap-2">
+          <form onSubmit={querySubscription} className="mt-2 flex flex-col gap-2">
             <button
               type="submit"
               disabled={isChecking}

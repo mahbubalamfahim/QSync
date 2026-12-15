@@ -7,12 +7,19 @@ import { signOut } from '@/app/auth/actions';
 import { ProfileForm } from '@/components/auth/ProfileForm';
 import { QSyncLogo } from '@/components/auth/QSyncLogo';
 import { SMSTestButton } from '@/components/auth/SMSTestButton';
-import { SubscriptionDemo } from '@/components/auth/SubscriptionDemo';
-import { SubscriptionDemo } from '@/components/auth/SubscriptionDemo';
+import { AppLinkIntegration } from '@/components/auth/AppLinkIntegration';
 import { getAuthContext } from '@/lib/auth/session';
+import { getRecentSubscriptionEvents } from '@/lib/applink/subscription-events';
+import { ThemeToggle } from '@/components/shared/ThemeToggle';
 
 async function AccountContent() {
   const { isConfigured, user, profile, orgMemberships, emailConfirmed } = await getAuthContext();
+
+  const isAdmin = orgMemberships.some((m) => m.role === 'org_admin');
+  let events: Awaited<ReturnType<typeof getRecentSubscriptionEvents>> = [];
+  if (isAdmin) {
+    events = await getRecentSubscriptionEvents();
+  }
 
   if (!isConfigured) {
     return (
@@ -62,11 +69,8 @@ async function AccountContent() {
           </div>
 
           <div className="flex flex-col gap-4 md:flex-row">
-            <div className="flex flex-col gap-4 md:flex-row">
             <SMSTestButton isAuthenticated={true} />
-            <SubscriptionDemo isAuthenticated={true} />
-          </div>
-            <SubscriptionDemo isAuthenticated={true} />
+            <AppLinkIntegration isAuthenticated={true} />
           </div>
       </div>
 
@@ -84,6 +88,36 @@ async function AccountContent() {
           </Link>
         </div>
       ) : null}
+
+      {orgMemberships.some((m) => m.role === 'org_admin') && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h3 className="text-sm font-semibold text-slate-900 mb-3">
+            Subscription Notification Events
+          </h3>
+          {events.length === 0 ? (
+            <p className="text-xs text-slate-500">
+              No recent subscription notification events.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {events.map((e, i) => (
+                <li
+                  key={i}
+                  className="text-xs border-b border-slate-100 pb-2 last:border-0 flex flex-col sm:flex-row sm:justify-between sm:items-end gap-1"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-slate-400">{e.subscriberId}</span>
+                    <span className="font-semibold text-slate-700">{e.status}</span>
+                  </div>
+                  <span className="text-slate-400">
+                    {new Date(e.createdAt).toLocaleString()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -101,6 +135,7 @@ export default function AccountPage() {
             <Link href="/" className="text-sm font-medium text-[#1452DF] hover:underline">
               Home
             </Link>
+            <ThemeToggle />
           </div>
         </header>
 

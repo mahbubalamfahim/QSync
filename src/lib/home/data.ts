@@ -2,8 +2,9 @@ import { cache } from 'react';
 import { connection } from 'next/server';
 import { getAuthContext } from '@/lib/auth/session';
 import { isSupabaseConfigured } from '@/lib/env';
-import { calculateEstimatedWaitMinutes } from '@/lib/queue-math';
+import { calculateEstimatedWaitMinutes, computeSmartQueueEta, HISTORICAL_DATA_SUFFICIENCY_THRESHOLD } from '@/lib/queue-math';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import type { SmartQueueEta } from '@/lib/queue-math';
 import type {
   Counter,
   CounterStatus,
@@ -187,6 +188,7 @@ export interface BookingConfirmationItem {
   sessionWaitingCount: number | null;
   queueStatus: QueueCongestionStatus | null;
   lastUpdatedAt: string | null;
+  smartQueueEta: SmartQueueEta | null;
 }
 
 export interface BookingConfirmationData {
@@ -1197,6 +1199,43 @@ export const getBookingConfirmationData = cache(async function getBookingConfirm
     ? (counters.find((c) => c.id === tokenRow.counter_id)?.name ?? null)
     : null;
 
+  // Historical average service duration from real completed visits for this
+  // service. Only trusted when enough completed visits exist.
+  let historicalAverageMinutes: number | null = null;
+  let completedTokenCount = 0;
+  try {
+    const { data: completedRows } = await supabase
+      .from('tokens')
+      .select('serving_started_at, completed_at')
+      .eq('service_id', tokenRow.service_id)
+      .eq('status', 'completed')
+      .not('serving_started_at', 'is', null)
+      .not('completed_at', 'is', null)
+      .order('completed_at', { ascending: false })
+      .limit(50);
+
+    const rows = completedRows ?? [];
+    const durations = rows
+      .map((row) => {
+        const startMs = Date.parse(row.serving_started_at ?? '');
+        const endMs = Date.parse(row.completed_at ?? '');
+        if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) {
+          return null;
+        }
+        return (endMs - startMs) / 60_000;
+      })
+      .filter((d): d is number => d !== null && d > 0);
+
+    completedTokenCount = durations.length;
+    if (completedTokenCount >= HISTORICAL_DATA_SUFFICIENCY_THRESHOLD) {
+      const sum = durations.reduce((acc, value) => acc + value, 0);
+      historicalAverageMinutes = Math.round((sum / completedTokenCount) * 10) / 10;
+    }
+  } catch {
+    historicalAverageMinutes = null;
+    completedTokenCount = 0;
+  }
+
   let peopleAhead: number | null = null;
   if (tokenRow.status === 'called' || tokenRow.status === 'serving') {
     peopleAhead = 0;
@@ -1225,6 +1264,19 @@ export const getBookingConfirmationData = cache(async function getBookingConfirm
           activeCounters: onlineCountersCount,
         })
       : null;
+
+  const smartQueueEta: SmartQueueEta | null = session !== null
+    ? computeSmartQueueEta({
+        peopleAhead,
+        serviceAvgMinutes: service ? service.avg_service_minutes : null,
+        historicalAverageMinutes,
+        completedTokenCount,
+        activeCounters: onlineCountersCount > 0 ? onlineCountersCount : null,
+        queueStatus: session.queue_status,
+        isOpen: session.is_open,
+        waitingCount: session.waiting_count,
+      })
+    : null;
 
   return {
     auth: authSummary,
@@ -1258,6 +1310,7 @@ export const getBookingConfirmationData = cache(async function getBookingConfirm
       sessionWaitingCount: session?.waiting_count ?? null,
       queueStatus: session?.queue_status ?? null,
       lastUpdatedAt: session?.last_updated_at ?? null,
+      smartQueueEta,
     },
     requiresAuth: false,
     notFound: false,

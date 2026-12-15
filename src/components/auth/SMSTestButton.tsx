@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Phone } from 'lucide-react';
 
 interface SMSTestButtonProps {
   /** When true, the button is rendered; otherwise hidden. */
@@ -79,7 +79,7 @@ export function SMSTestButton({ isAuthenticated }: SMSTestButtonProps) {
             <ArrowRight className="w-3 h-3 text-blue-600" />
             <span>Send test queue SMS</span>
           </label>
-          <form action={sendSMS} className="mt-2 flex flex-col gap-2">
+          <form onSubmit={sendSMS} className="mt-2 flex flex-col gap-2">
             <button
               type="submit"
               disabled={isSending}
