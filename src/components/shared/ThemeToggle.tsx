@@ -33,11 +33,11 @@ export function ThemeToggle() {
       aria-checked={isDark}
       aria-label={`Switch theme (currently ${THEME_LABELS[theme]})`}
       onClick={() => setTheme(nextTheme[theme])}
-      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1452DF]"
+      className="inline-flex items-center justify-center gap-2 rounded-xl border border-border-subtle bg-surface px-3 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1452DF]"
     >
       {THEME_ICONS[theme]}
       <span>{THEME_LABELS[theme]}</span>
-      <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+      <span className="text-[10px] font-semibold text-muted uppercase tracking-wider">
         {isDark ? 'dark' : 'light'}
       </span>
     </button>

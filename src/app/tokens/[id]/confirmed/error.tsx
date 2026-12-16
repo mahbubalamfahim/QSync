@@ -16,19 +16,19 @@ export default function BookingConfirmedError({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC] px-4 py-12 sm:px-6">
+    <div className="min-h-screen bg-background px-4 py-12 sm:px-6">
       <div
         role="alert"
-        className="mx-auto max-w-lg rounded-2xl border border-red-200 bg-white p-6 text-center shadow-sm sm:p-8"
+        className="mx-auto max-w-lg rounded-2xl border border-red-200 bg-surface p-6 text-center shadow-sm sm:p-8"
       >
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
           <AlertTriangle className="h-6 w-6" aria-hidden="true" />
         </div>
 
-        <h1 className="mt-4 text-xl font-bold text-slate-900 sm:text-2xl">
+        <h1 className="mt-4 text-xl font-bold text-foreground sm:text-2xl">
           Something went wrong
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-muted">
           We couldn&apos;t load your booking confirmation right now. Please try again.
         </p>
 
@@ -43,14 +43,14 @@ export default function BookingConfirmedError({
           </button>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface sm:text-sm"
           >
             <Home className="h-4 w-4" aria-hidden="true" />
             <span>Home</span>
           </Link>
           <Link
             href="/explore"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface sm:text-sm"
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
             <span>Explore</span>

@@ -11,7 +11,7 @@ export default function AdminLoginPage() {
       <section className="flex flex-col justify-between bg-gradient-to-br from-[#1452DF] to-[#0A3194] p-8 text-white lg:p-14">
         <div className="flex items-center justify-between">
           <QSyncLogo inverted />
-          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-blue-50">
+          <span className="rounded-full bg-surface/15 px-3 py-1 text-xs font-medium text-blue-50">
             DEMO DATA WORKSPACE
           </span>
         </div>
@@ -29,14 +29,14 @@ export default function AdminLoginPage() {
             Manage diagnostic counters, call walk-in tokens in real time, and give patients transparent waiting estimates before they leave home.
           </p>
 
-          <div className="rounded-2xl bg-white p-5 text-slate-900 shadow-lg">
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span className="font-semibold text-slate-700">Know the Wait Before You Go</span>
+          <div className="rounded-2xl bg-surface p-5 text-foreground shadow-lg">
+            <div className="flex items-center justify-between text-xs text-muted">
+              <span className="font-semibold text-muted">Know the Wait Before You Go</span>
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-700">
                 Realtime Ready
               </span>
             </div>
-            <p className="mt-3 text-xs text-slate-600">
+            <p className="mt-3 text-xs text-muted">
               Demo diagnostic centres seeded in PostgreSQL are simulated records and are not connected to real institutions.
             </p>
           </div>
@@ -49,10 +49,10 @@ export default function AdminLoginPage() {
       </section>
 
       {/* Right Login Form */}
-      <section className="flex flex-col justify-center bg-white px-6 py-12 sm:px-12 lg:px-20">
+      <section className="flex flex-col justify-center bg-surface px-6 py-12 sm:px-12 lg:px-20">
         <div className="mx-auto w-full max-w-md">
           <div className="mb-8 flex items-center justify-between text-sm">
-            <Link href="/" className="font-medium text-slate-500 hover:text-slate-900">
+            <Link href="/" className="font-medium text-muted hover:text-foreground">
               ← Back to QSync
             </Link>
             <Link href="/login" className="font-medium text-[#1452DF] hover:underline">
@@ -60,10 +60,10 @@ export default function AdminLoginPage() {
             </Link>
           </div>
 
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Welcome back
           </h2>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-muted">
             Sign in to your diagnostic centre workspace with your Organization ID and staff credentials.
           </p>
 

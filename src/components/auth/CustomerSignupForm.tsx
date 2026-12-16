@@ -46,11 +46,11 @@ export function CustomerSignupForm({ isConfigured }: CustomerSignupFormProps) {
 
       <form action={formAction} className="space-y-4">
         <div>
-          <label htmlFor="fullName" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="fullName" className="block text-sm font-medium text-muted">
             Full name
           </label>
           <div className="relative mt-1.5">
-            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               id="fullName"
               name="fullName"
@@ -59,17 +59,17 @@ export function CustomerSignupForm({ isConfigured }: CustomerSignupFormProps) {
               minLength={2}
               autoComplete="name"
               placeholder="Nadia Rahman"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
+              className="w-full rounded-xl border border-border-subtle bg-surface py-3 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="signup-email" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="signup-email" className="block text-sm font-medium text-muted">
             Email address
           </label>
           <div className="relative mt-1.5">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               id="signup-email"
               name="email"
@@ -77,17 +77,17 @@ export function CustomerSignupForm({ isConfigured }: CustomerSignupFormProps) {
               required
               autoComplete="email"
               placeholder="nadia@example.com"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
+              className="w-full rounded-xl border border-border-subtle bg-surface py-3 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="signup-password" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="signup-password" className="block text-sm font-medium text-muted">
             Password
           </label>
           <div className="relative mt-1.5">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               id="signup-password"
               name="password"
@@ -96,7 +96,7 @@ export function CustomerSignupForm({ isConfigured }: CustomerSignupFormProps) {
               minLength={8}
               autoComplete="new-password"
               placeholder="Minimum 8 characters"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
+              className="w-full rounded-xl border border-border-subtle bg-surface py-3 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
             />
           </div>
         </div>
@@ -111,11 +111,11 @@ export function CustomerSignupForm({ isConfigured }: CustomerSignupFormProps) {
         </button>
       </form>
 
-      <p className="text-center text-xs text-slate-500">
+      <p className="text-center text-xs text-muted">
         QSync — Know the Wait Before You Go
       </p>
 
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-muted">
         Already registered?{' '}
         <Link href="/login" className="font-semibold text-[#1452DF] hover:underline">
           Sign in

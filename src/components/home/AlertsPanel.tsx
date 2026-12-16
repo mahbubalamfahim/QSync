@@ -44,12 +44,12 @@ export function AlertsPanel({
   return (
     <section
       aria-label="Queue alerts"
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+      className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-sm"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Bell className="h-4 w-4 text-[#1452DF]" aria-hidden="true" />
-          <h2 className={`font-bold text-slate-900 ${largeText ? 'text-base' : 'text-sm'}`}>
+          <h2 className={`font-bold text-foreground ${largeText ? 'text-base' : 'text-sm'}`}>
             Alerts
           </h2>
         </div>
@@ -78,7 +78,7 @@ export function AlertsPanel({
             type="button"
             onClick={onClose}
             aria-label="Close alerts"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted hover:bg-surface focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -93,7 +93,7 @@ export function AlertsPanel({
 
       {!isSignedIn ? (
         <div
-          className={`mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 text-slate-600 ${
+          className={`mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface p-3 text-muted ${
             largeText ? 'text-sm' : 'text-xs'
           }`}
         >
@@ -104,7 +104,7 @@ export function AlertsPanel({
         </div>
       ) : notifications.length === 0 ? (
         <p
-          className={`mt-3 rounded-xl bg-slate-50 p-3 text-slate-600 ${
+          className={`mt-3 rounded-xl bg-surface p-3 text-muted ${
             largeText ? 'text-sm' : 'text-xs'
           }`}
         >
@@ -117,12 +117,12 @@ export function AlertsPanel({
               key={item.id}
               className={`rounded-xl border p-3 ${largeText ? 'text-sm' : 'text-xs'} ${
                 item.isRead
-                  ? 'border-slate-100 bg-slate-50/70'
+                  ? 'border-border-subtle bg-surface/70'
                   : 'border-blue-200 bg-[#EAF0FF]/60'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <p className="font-semibold text-slate-900">{item.title}</p>
+                <p className="font-semibold text-foreground">{item.title}</p>
                 <div className="flex shrink-0 items-center gap-2">
                   {!item.isRead && onMarkOneRead ? (
                     <button
@@ -139,8 +139,8 @@ export function AlertsPanel({
                   ) : null}
                 </div>
               </div>
-              <p className="mt-0.5 text-slate-600">{item.body}</p>
-              <p className="mt-1 text-[11px] text-slate-400">{formatAlertTime(item.createdAt)}</p>
+              <p className="mt-0.5 text-muted">{item.body}</p>
+              <p className="mt-1 text-[11px] text-muted">{formatAlertTime(item.createdAt)}</p>
             </li>
           ))}
         </ul>

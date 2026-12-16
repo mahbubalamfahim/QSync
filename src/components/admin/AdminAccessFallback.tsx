@@ -16,9 +16,9 @@ export function AdminAccessFallback({
   }
 
   return (
-    <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
-      <h1 className="text-lg font-bold text-slate-900">Workspace access required</h1>
-      <p className="mt-2 text-sm text-slate-600">
+    <div className="rounded-2xl border border-red-200 bg-surface p-6 shadow-sm">
+      <h1 className="text-lg font-bold text-foreground">Workspace access required</h1>
+      <p className="mt-2 text-sm text-muted">
         Your account ({result.userEmail ?? 'signed in'}) is authenticated, but does not have an active{' '}
         <code className="font-mono text-xs">org_admin</code> or{' '}
         <code className="font-mono text-xs">counter_staff</code> membership.
@@ -33,7 +33,7 @@ export function AdminAccessFallback({
         <form action={signOut}>
           <button
             type="submit"
-            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="rounded-xl border border-border-subtle px-4 py-2 text-sm font-semibold text-muted hover:bg-surface"
           >
             Sign out
           </button>

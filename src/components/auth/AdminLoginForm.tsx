@@ -36,28 +36,28 @@ export function AdminLoginForm({ isConfigured }: AdminLoginFormProps) {
 
       <form action={formAction} className="space-y-4">
         <div>
-          <label htmlFor="orgCode" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="orgCode" className="block text-sm font-medium text-muted">
             Organization ID
           </label>
           <div className="relative mt-1.5">
-            <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               id="orgCode"
               name="orgCode"
               type="text"
               required
               placeholder="PDC-DEMO-01"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm uppercase text-slate-900 placeholder:normal-case placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
+              className="w-full rounded-xl border border-border-subtle bg-surface py-3 pl-10 pr-4 text-sm uppercase text-foreground placeholder:normal-case placeholder:text-muted focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="admin-email" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="admin-email" className="block text-sm font-medium text-muted">
             Work email
           </label>
           <div className="relative mt-1.5">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               id="admin-email"
               name="email"
@@ -65,17 +65,17 @@ export function AdminLoginForm({ isConfigured }: AdminLoginFormProps) {
               required
               autoComplete="email"
               placeholder="admin@diagnostic-demo.example"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
+              className="w-full rounded-xl border border-border-subtle bg-surface py-3 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="admin-password" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="admin-password" className="block text-sm font-medium text-muted">
             Password
           </label>
           <div className="relative mt-1.5">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               id="admin-password"
               name="password"
@@ -84,7 +84,7 @@ export function AdminLoginForm({ isConfigured }: AdminLoginFormProps) {
               minLength={8}
               autoComplete="current-password"
               placeholder="••••••••••••"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
+              className="w-full rounded-xl border border-border-subtle bg-surface py-3 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
             />
           </div>
         </div>

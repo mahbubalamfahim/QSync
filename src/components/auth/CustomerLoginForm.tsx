@@ -58,11 +58,11 @@ export function CustomerLoginForm({
         <input type="hidden" name="next" value={nextPath} />
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="email" className="block text-sm font-medium text-muted">
             Email address
           </label>
           <div className="relative mt-1.5">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               id="email"
               name="email"
@@ -70,17 +70,17 @@ export function CustomerLoginForm({
               required
               autoComplete="email"
               placeholder="nadia@example.com"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
+              className="w-full rounded-xl border border-border-subtle bg-surface py-3 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="password" className="block text-sm font-medium text-muted">
             Password
           </label>
           <div className="relative mt-1.5">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               id="password"
               name="password"
@@ -89,7 +89,7 @@ export function CustomerLoginForm({
               minLength={8}
               autoComplete="current-password"
               placeholder="••••••••"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
+              className="w-full rounded-xl border border-border-subtle bg-surface py-3 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
             />
           </div>
         </div>
@@ -104,8 +104,8 @@ export function CustomerLoginForm({
         </button>
       </form>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600 space-y-1.5">
-        <div className="flex items-center gap-1.5 font-medium text-slate-700">
+      <div className="rounded-xl border border-border-subtle bg-surface p-3.5 text-xs text-muted space-y-1.5">
+        <div className="flex items-center gap-1.5 font-medium text-muted">
           <Info className="h-3.5 w-3.5 text-[#1452DF]" aria-hidden="true" />
           <span>Optional sign-in providers</span>
         </div>
@@ -117,7 +117,7 @@ export function CustomerLoginForm({
         </p>
       </div>
 
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-muted">
         New to QSync?{' '}
         <Link href="/signup" className="font-semibold text-[#1452DF] hover:underline">
           Create an account

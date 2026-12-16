@@ -334,16 +334,16 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
   }
 
   return (
-    <div className={`min-h-screen bg-[#F6F8FC] pb-24 sm:pb-12 ${largeText ? 'text-base' : ''}`}>
+    <div className={`min-h-screen bg-background pb-24 sm:pb-12 ${largeText ? 'text-base' : ''}`}>
       {/* Top Bar */}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-border-subtle bg-surface">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3.5 sm:px-6">
           <QSyncLogo subtitle="Diagnostic Centres MVP" />
 
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/explore"
-              className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface sm:inline-flex"
             >
               <Compass className="h-3.5 w-3.5 text-[#1452DF]" aria-hidden="true" />
               <span>Explore</span>
@@ -352,7 +352,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
             {isSignedIn ? (
               <Link
                 href="/bookings"
-                className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface sm:inline-flex"
               >
                 <span>My Bookings</span>
               </Link>
@@ -361,7 +361,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
             {hasOrgAccess ? (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface"
               >
                 <ShieldCheck className="h-3.5 w-3.5 text-[#1452DF]" aria-hidden="true" />
                 <span>Admin</span>
@@ -372,7 +372,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
               type="button"
               onClick={() => setAlertsOpen((prev) => !prev)}
               aria-expanded={alertsOpen}
-              className="relative inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#1452DF] shadow-2xs transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
+              className="relative inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-[#1452DF] shadow-2xs transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
             >
               <Bell className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Alerts</span>
@@ -408,16 +408,16 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
         {/* Greeting Header (Figma Page 8) */}
         <section className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className={`font-medium text-slate-500 ${largeText ? 'text-sm' : 'text-xs'}`}>
+            <p className={`font-medium text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>
               {isSignedIn ? 'Hello, Welcome Back!' : 'Welcome to QSync'}
             </p>
-            <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               {displayName ?? 'Know the Wait Before You Go'}
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {lowDataMode ? (
-              <span className="rounded-full bg-slate-200/80 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
+              <span className="rounded-full bg-surface/80 px-2.5 py-1 text-[11px] font-semibold text-muted">
                 Low-data mode
               </span>
             ) : null}
@@ -454,7 +454,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
         {/* Search Input (Figma Page 8) */}
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
             aria-hidden="true"
           />
           <input
@@ -463,7 +463,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Find diagnostic centres, areas, or services"
             aria-label="Find diagnostic centres, areas, or services"
-            className={`w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-11 pr-10 text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20 ${
+            className={`w-full rounded-2xl border border-border-subtle bg-surface py-3.5 pl-11 pr-10 text-foreground shadow-2xs placeholder:text-muted focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20 ${
               largeText ? 'text-base' : 'text-sm'
             }`}
           />
@@ -472,7 +472,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              className="absolute right-3 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-surface hover:text-muted"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -492,7 +492,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
         {availableCategories.length > 0 ? (
           <section aria-label="Diagnostic service categories" className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+              <h2 className="text-base font-bold text-foreground sm:text-lg">
                 Diagnostic Services
               </h2>
               <button
@@ -515,7 +515,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
                 className={`flex flex-col items-center justify-center gap-2 rounded-2xl border p-4 text-center shadow-2xs transition focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30 ${
                   selectedServiceType === null && selectedServiceName === null
                     ? 'border-[#1452DF] bg-[#EAF0FF]/60 text-[#1452DF]'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                    : 'border-border-subtle bg-surface text-muted hover:border-slate-300'
                 }`}
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF0FF] text-[#1452DF]">
@@ -540,7 +540,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
                     className={`flex flex-col items-center justify-center gap-2 rounded-2xl border p-4 text-center shadow-2xs transition focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30 ${
                       isSelected
                         ? 'border-[#1452DF] bg-[#EAF0FF]/60 text-[#1452DF]'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                        : 'border-border-subtle bg-surface text-muted hover:border-slate-300'
                     }`}
                   >
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF0FF] text-[#1452DF]">
@@ -560,10 +560,10 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
         <section ref={centresSectionRef} aria-label="Diagnostic centres" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+              <h2 className="text-base font-bold text-foreground sm:text-lg">
                 Nearby diagnostic centres
               </h2>
-              <p className={`text-slate-500 ${largeText ? 'text-sm' : 'text-xs'}`}>
+              <p className={`text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>
                 {loadError
                   ? 'Live centre directory could not be loaded'
                   : `Showing ${filteredOrganizations.length} of ${organizations.length} centres`}
@@ -577,7 +577,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
                   onClick={handleManualRefresh}
                   disabled={isRefreshing}
                   aria-label="Refresh live queue wait times"
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
+                  className="inline-flex items-center gap-1 rounded-xl border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
                 >
                   <RefreshCw
                     className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-[#1452DF]' : ''}`}
@@ -594,7 +594,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30 ${
                   walkInOnly
                     ? 'border-[#1452DF] bg-[#EAF0FF] text-[#1452DF]'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    : 'border-border-subtle bg-surface text-muted hover:bg-surface'
                 }`}
               >
                 Walk-in open
@@ -628,11 +628,11 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
           </div>
 
           {loadError ? (
-            <div className="rounded-2xl border border-red-200 bg-white p-6 text-center shadow-2xs">
+            <div className="rounded-2xl border border-red-200 bg-surface p-6 text-center shadow-2xs">
               <p className="text-sm font-semibold text-red-700">
                 Could not load diagnostic centres
               </p>
-              <p className="mt-1 text-xs text-slate-600">{loadError}</p>
+              <p className="mt-1 text-xs text-muted">{loadError}</p>
               {isConfigured ? (
                 <button
                   type="button"
@@ -645,20 +645,20 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
               ) : null}
             </div>
           ) : organizations.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xs">
-              <p className="text-sm font-semibold text-slate-900">
+            <div className="rounded-2xl border border-border-subtle bg-surface p-6 text-center shadow-2xs">
+              <p className="text-sm font-semibold text-foreground">
                 No diagnostic centres available right now
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted">
                 Active diagnostic centres will appear here once published.
               </p>
             </div>
           ) : filteredOrganizations.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xs">
-              <p className="text-sm font-semibold text-slate-900">
+            <div className="rounded-2xl border border-border-subtle bg-surface p-6 text-center shadow-2xs">
+              <p className="text-sm font-semibold text-foreground">
                 No diagnostic centres match your filters
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted">
                 Try clearing your search or selecting another diagnostic service.
               </p>
               {hasActiveFilters ? (
@@ -690,7 +690,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
         {/* Popular Services Chips (Figma Page 8) */}
         {popularServiceNames.length > 0 ? (
           <section aria-label="Popular services" className="space-y-3">
-            <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+            <h2 className="text-base font-bold text-foreground sm:text-lg">
               Popular services
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -722,7 +722,7 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
       {/* Mobile Bottom Navigation (functional routes/actions only) */}
       <nav
         aria-label="Primary navigation"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-border-subtle bg-surface/95 backdrop-blur sm:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-3">
           <Link
@@ -735,14 +735,14 @@ export function CustomerHomeView({ data }: CustomerHomeViewProps) {
           </Link>
           <Link
             href="/explore"
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-slate-600 hover:text-[#1452DF]"
+            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted hover:text-[#1452DF]"
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
             <span>Explore</span>
           </Link>
           <Link
             href={isSignedIn ? '/account' : '/login'}
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-slate-600 hover:text-[#1452DF]"
+            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted hover:text-[#1452DF]"
           >
             <User className="h-4 w-4" aria-hidden="true" />
             <span>{isSignedIn ? 'Profile' : 'Sign in'}</span>

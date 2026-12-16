@@ -265,28 +265,28 @@ export function BookTokenView({
     : Ticket;
 
   return (
-    <div className={`min-h-screen bg-[#F6F8FC] pb-24 sm:pb-12 ${largeText ? 'text-base' : ''}`}>
+    <div className={`min-h-screen bg-background pb-24 sm:pb-12 ${largeText ? 'text-base' : ''}`}>
       {/* Header matching Figma Page 12 */}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-border-subtle bg-surface">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href={servicesHref}
               aria-label="Back to service selection"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface text-muted transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                <h1 className="truncate text-base font-bold tracking-tight text-foreground sm:text-lg">
                   Book your token
                 </h1>
                 <span className="shrink-0 rounded-full bg-[#EAF0FF] px-2 py-0.5 text-[11px] font-semibold text-[#1452DF]">
                   2 of 2
                 </span>
               </div>
-              <p className={`truncate text-slate-500 ${largeText ? 'text-sm' : 'text-xs'}`}>
+              <p className={`truncate text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>
                 {organization ? organization.name : 'Today walk-in queue booking'}
               </p>
             </div>
@@ -295,13 +295,13 @@ export function BookTokenView({
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/"
-              className="hidden rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:inline-flex"
+              className="hidden rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface sm:inline-flex"
             >
               Home
             </Link>
             <Link
               href="/explore"
-              className="hidden rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:inline-flex"
+              className="hidden rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface sm:inline-flex"
             >
               Explore
             </Link>
@@ -309,7 +309,7 @@ export function BookTokenView({
             {hasOrgAccess ? (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface"
               >
                 <ShieldCheck className="h-3.5 w-3.5 text-[#1452DF]" aria-hidden="true" />
                 <span>Admin</span>
@@ -338,7 +338,7 @@ export function BookTokenView({
               </span>
             ) : null}
             {lowDataMode ? (
-              <span className="rounded-full bg-slate-200/80 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
+              <span className="rounded-full bg-surface/80 px-2.5 py-1 text-[11px] font-semibold text-muted">
                 Low-data mode
               </span>
             ) : null}
@@ -350,7 +350,7 @@ export function BookTokenView({
               onClick={handleManualRefresh}
               disabled={isRefreshing}
               aria-label="Refresh queue status"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-[#1452DF]' : ''}`}
@@ -368,12 +368,12 @@ export function BookTokenView({
         ) : loadError ? (
           <div
             role="alert"
-            className="rounded-2xl border border-red-200 bg-white p-6 text-center shadow-2xs"
+            className="rounded-2xl border border-red-200 bg-surface p-6 text-center shadow-2xs"
           >
             <p className="text-sm font-semibold text-red-700">
               Could not load booking details
             </p>
-            <p className="mt-1 text-xs text-slate-600">{loadError}</p>
+            <p className="mt-1 text-xs text-muted">{loadError}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
@@ -385,7 +385,7 @@ export function BookTokenView({
               </button>
               <Link
                 href={servicesHref}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-border-subtle bg-surface px-4 py-2 text-xs font-semibold text-muted hover:bg-surface"
               >
                 Back to services
               </Link>
@@ -395,12 +395,12 @@ export function BookTokenView({
           /* Missing or invalid service selection state */
           <section
             aria-label="Service selection required"
-            className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xs sm:p-8"
+            className="rounded-2xl border border-border-subtle bg-surface p-6 text-center shadow-2xs sm:p-8"
           >
-            <p className="text-base font-bold text-slate-900">
+            <p className="text-base font-bold text-foreground">
               {validationError ? 'Selected service is unavailable' : 'Choose a diagnostic service first'}
             </p>
-            <p className="mt-1.5 text-xs text-slate-600 sm:text-sm">
+            <p className="mt-1.5 text-xs text-muted sm:text-sm">
               {validationError ??
                 'Select an active walk-in service at this centre before confirming a walk-in token.'}
             </p>
@@ -413,7 +413,7 @@ export function BookTokenView({
               </Link>
               <Link
                 href={detailsHref}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+                className="rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface sm:text-sm"
               >
                 Back to centre
               </Link>
@@ -424,16 +424,16 @@ export function BookTokenView({
             {/* Selected Organization & Service Summary (Figma Page 12) */}
             <section
               aria-label="Selected diagnostic centre and service"
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"
+              className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs sm:p-5"
             >
-              <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex flex-col gap-3 border-b border-border-subtle pb-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF0FF] text-[#1452DF]">
                     <Building2 className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                      <h2 className="text-sm font-bold text-foreground sm:text-base">
                         {organization.name}
                       </h2>
                       {organization.isDemo ? (
@@ -441,12 +441,12 @@ export function BookTokenView({
                           DEMO DATA
                         </span>
                       ) : null}
-                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600">
+                      <span className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted">
                         {organization.orgCode}
                       </span>
                     </div>
-                    <p className="flex items-center gap-1.5 text-xs text-slate-600">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                    <p className="flex items-center gap-1.5 text-xs text-muted">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
                       <span>
                         {organization.address} ({organization.area}, {organization.city})
                       </span>
@@ -456,7 +456,7 @@ export function BookTokenView({
 
                 <Link
                   href={servicesHref}
-                  className="shrink-0 self-start rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#1452DF] transition hover:bg-slate-50"
+                  className="shrink-0 self-start rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-[#1452DF] transition hover:bg-surface"
                 >
                   Change service
                 </Link>
@@ -464,22 +464,22 @@ export function BookTokenView({
 
               <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#1452DF]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-[#1452DF]">
                     <ServiceIcon className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900">
+                      <span className="text-sm font-bold text-foreground">
                         {selectedService.name}
                       </span>
-                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                      <span className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted">
                         {selectedService.tokenPrefix}
                       </span>
                       <span className="rounded-full bg-[#EAF0FF] px-2 py-0.5 text-[11px] font-semibold text-[#1452DF]">
                         Walk-in queue
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
                       <span className="inline-flex items-center gap-1">
                         <Ticket className="h-3.5 w-3.5 text-[#1452DF]" aria-hidden="true" />
                         <span>
@@ -489,11 +489,11 @@ export function BookTokenView({
                         </span>
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        <Users className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                         <span>{selectedService.waitingCount ?? 0} in queue</span>
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <MonitorCheck className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        <MonitorCheck className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                         <span>
                           {selectedService.onlineCountersCount}/{selectedService.totalCountersCount} counters online
                         </span>
@@ -518,11 +518,11 @@ export function BookTokenView({
             {/* Date Selector (Today Walk-In Only; Future dates Phase 2) */}
             <section
               aria-label="Queue date"
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"
+              className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs sm:p-5"
             >
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-[#1452DF]" aria-hidden="true" />
-                <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                <h2 className="text-sm font-bold text-foreground sm:text-base">
                   Queue date
                 </h2>
               </div>
@@ -539,13 +539,13 @@ export function BookTokenView({
                   type="button"
                   disabled
                   aria-disabled="true"
-                  className="cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-400 sm:text-sm"
+                  className="cursor-not-allowed rounded-xl border border-border-subtle bg-surface px-4 py-2 text-xs font-medium text-muted sm:text-sm"
                 >
                   Future dates · Phase 2
                 </button>
               </div>
 
-              <p className="mt-2.5 text-xs text-slate-500">
+              <p className="mt-2.5 text-xs text-muted">
                 Walk-in token booking is active for today&apos;s <code className="font-mono">Asia/Dhaka</code> queue only.
               </p>
             </section>
@@ -553,16 +553,16 @@ export function BookTokenView({
             {/* Preferred Arrival Chips (Advisory only — not a fixed slot) */}
             <section
               aria-label="Preferred arrival window"
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"
+              className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs sm:p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-[#1452DF]" aria-hidden="true" />
-                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                  <h2 className="text-sm font-bold text-foreground sm:text-base">
                     Preferred arrival
                   </h2>
                 </div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                <span className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium text-muted">
                   Not a fixed slot
                 </span>
               </div>
@@ -579,7 +579,7 @@ export function BookTokenView({
                       className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30 ${
                         active
                           ? 'border-[#1452DF] bg-[#1452DF] text-white'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          : 'border-border-subtle bg-surface text-muted hover:bg-surface'
                       }`}
                     >
                       {option}
@@ -588,8 +588,8 @@ export function BookTokenView({
                 })}
               </div>
 
-              <p className="mt-2.5 flex items-start gap-1.5 text-xs text-slate-500">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+              <p className="mt-2.5 flex items-start gap-1.5 text-xs text-muted">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
                 <span>
                   This is an advisory arrival preference only, not a scheduled appointment slot. Your token joins today&apos;s live walk-in queue immediately.
                 </span>
@@ -599,12 +599,12 @@ export function BookTokenView({
             {/* Visitor Selector (Myself or saved family_members) */}
             <section
               aria-label="Visitor details"
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"
+              className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs sm:p-5"
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <p className="text-xs font-medium text-slate-500">Visitor</p>
-                  <p className="text-sm font-bold text-slate-900 sm:text-base">
+                  <p className="text-xs font-medium text-muted">Visitor</p>
+                  <p className="text-sm font-bold text-foreground sm:text-base">
                     {visitorDisplayLabel}
                   </p>
                 </div>
@@ -614,7 +614,7 @@ export function BookTokenView({
                     type="button"
                     onClick={() => setVisitorPickerOpen((prev) => !prev)}
                     aria-expanded={visitorPickerOpen}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#1452DF] transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
+                    className="rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-[#1452DF] transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
                   >
                     {visitorPickerOpen ? 'Done' : 'Change'}
                   </button>
@@ -622,14 +622,14 @@ export function BookTokenView({
               </div>
 
               {visitorPickerOpen && isSignedIn ? (
-                <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                <div className="mt-3 space-y-2 border-t border-border-subtle pt-3">
                   <button
                     type="button"
                     onClick={() => handleSelectVisitor(null)}
                     className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition ${
                       selectedFamilyMemberId === null
                         ? 'border-[#1452DF] bg-[#EAF0FF] text-[#1452DF]'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        : 'border-border-subtle bg-surface text-muted hover:bg-surface'
                     }`}
                   >
                     <span>Myself ({displayName ?? 'Customer'})</span>
@@ -646,7 +646,7 @@ export function BookTokenView({
                         className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition ${
                           active
                             ? 'border-[#1452DF] bg-[#EAF0FF] text-[#1452DF]'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            : 'border-border-subtle bg-surface text-muted hover:bg-surface'
                         }`}
                       >
                         <span>
@@ -657,7 +657,7 @@ export function BookTokenView({
                     );
                   })}
 
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-muted">
                     {familyMembers.length === 0
                       ? 'No saved family profiles yet. Family profile management is planned for Phase 2.'
                       : 'No identity document is stored here.'}
@@ -692,7 +692,7 @@ export function BookTokenView({
                     </Link>
                     <Link
                       href={`/signup?next=${encodeURIComponent(loginNextPath)}`}
-                      className="rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-xs font-semibold text-amber-950 transition hover:bg-amber-100/60 sm:text-sm"
+                      className="rounded-xl border border-amber-300 bg-surface px-4 py-2.5 text-xs font-semibold text-amber-950 transition hover:bg-amber-100/60 sm:text-sm"
                     >
                       Create account
                     </Link>
@@ -712,14 +712,14 @@ export function BookTokenView({
 
             <section
               aria-label="Confirm walk-in token booking"
-              className="rounded-2xl border border-[#1452DF]/20 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-[#1452DF]/20 bg-surface p-5 shadow-sm"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1">
-                  <p className="text-sm font-bold text-slate-900 sm:text-base">
+                  <p className="text-sm font-bold text-foreground sm:text-base">
                     Confirm walk-in token
                   </p>
-                  <p className={`text-slate-600 ${largeText ? 'text-sm' : 'text-xs'}`}>
+                  <p className={`text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>
                     Issues a live walk-in token for today ({formatDhakaDateLabel(todayDhakaDate)}) · {preferredArrival}.
                   </p>
                 </div>
@@ -727,7 +727,7 @@ export function BookTokenView({
                 <div className="flex shrink-0 flex-wrap items-center gap-2.5">
                   <Link
                     href={servicesHref}
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    className="rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface"
                   >
                     Back
                   </Link>
@@ -750,12 +750,12 @@ export function BookTokenView({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Primary navigation"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-border-subtle bg-surface/95 backdrop-blur sm:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-3">
           <Link
             href="/"
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-slate-600 hover:text-[#1452DF]"
+            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted hover:text-[#1452DF]"
           >
             <Home className="h-4 w-4" aria-hidden="true" />
             <span>Home</span>
@@ -769,7 +769,7 @@ export function BookTokenView({
           </Link>
           <Link
             href={isSignedIn ? '/account' : '/login'}
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-slate-600 hover:text-[#1452DF]"
+            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted hover:text-[#1452DF]"
           >
             <User className="h-4 w-4" aria-hidden="true" />
             <span>{isSignedIn ? 'Profile' : 'Sign in'}</span>

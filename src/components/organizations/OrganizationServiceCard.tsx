@@ -15,7 +15,7 @@ const CONGESTION_BADGE: Record<
   normal: { label: 'Normal flow', className: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
   moderate: { label: 'Moderate wait', className: 'bg-amber-50 text-amber-800 ring-amber-200' },
   busy: { label: 'Busy queue', className: 'bg-orange-50 text-orange-800 ring-orange-200' },
-  paused: { label: 'Queue paused', className: 'bg-slate-100 text-slate-700 ring-slate-200' },
+  paused: { label: 'Queue paused', className: 'bg-surface text-muted ring-border-subtle' },
 };
 
 const COUNTER_STATUS_STYLE: Record<
@@ -35,7 +35,7 @@ const COUNTER_STATUS_STYLE: Record<
   offline: {
     label: 'Offline',
     dotClass: 'bg-slate-400',
-    pillClass: 'border-slate-200 bg-slate-100 text-slate-600',
+    pillClass: 'border-border-subtle bg-surface text-muted',
   },
 };
 
@@ -66,7 +66,7 @@ export function OrganizationServiceCard({
   const congestion = service.queueStatus ? CONGESTION_BADGE[service.queueStatus] : null;
 
   return (
-    <li className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5">
+    <li className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF0FF] text-[#1452DF]">
@@ -75,22 +75,22 @@ export function OrganizationServiceCard({
 
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className={`font-bold text-slate-900 ${largeText ? 'text-base sm:text-lg' : 'text-sm sm:text-base'}`}>
+              <h3 className={`font-bold text-foreground ${largeText ? 'text-base sm:text-lg' : 'text-sm sm:text-base'}`}>
                 {service.name}
               </h3>
-              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200">
+              <span className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted ring-1 ring-border-subtle">
                 {service.tokenPrefix}
               </span>
               <span className="rounded-full bg-[#EAF0FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#1452DF]">
                 {service.queueMode === 'walk_in' ? 'Walk-in queue' : 'Scheduled slot'}
               </span>
-              <span className="text-[11px] font-medium text-slate-500">
+              <span className="text-[11px] font-medium text-muted">
                 {categoryLabel}
               </span>
             </div>
 
             {service.description ? (
-              <p className={`text-slate-600 ${largeText ? 'text-sm' : 'text-xs'}`}>
+              <p className={`text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>
                 {service.description}
               </p>
             ) : null}
@@ -108,12 +108,12 @@ export function OrganizationServiceCard({
                     : `Est. ${service.estimatedWaitMinutes} min`}
                 </span>
               </span>
-              <span className="mt-1 text-[11px] text-slate-500">
+              <span className="mt-1 text-[11px] text-muted">
                 Formula-based · not guaranteed
               </span>
             </div>
           ) : (
-            <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+            <span className="inline-flex items-center rounded-full bg-surface px-3 py-1 text-xs font-medium text-muted">
               {getUnavailableWaitLabel(service)}
             </span>
           )}
@@ -121,9 +121,9 @@ export function OrganizationServiceCard({
       </div>
 
       {/* Live queue metrics & counter availability */}
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border-subtle pt-3 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+          <Users className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
           <span>
             {service.waitingCount !== null
               ? `${service.waitingCount} in queue`
@@ -135,7 +135,7 @@ export function OrganizationServiceCard({
         </span>
 
         <span className="inline-flex items-center gap-1.5">
-          <MonitorCheck className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+          <MonitorCheck className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
           <span>
             {service.onlineCountersCount}/{service.totalCountersCount}{' '}
             {service.totalCountersCount === 1 ? 'counter' : 'counters'} online
@@ -146,7 +146,7 @@ export function OrganizationServiceCard({
         <span>Daily cap: {service.dailyCapacity}</span>
 
         {service.lastCalledTokenNumber ? (
-          <span className="font-medium text-slate-700">
+          <span className="font-medium text-muted">
             Last called: <span className="font-mono">{service.lastCalledTokenNumber}</span>
           </span>
         ) : null}
@@ -179,7 +179,7 @@ export function OrganizationServiceCard({
           })}
         </div>
       ) : (
-        <p className="mt-3 text-[11px] text-slate-500">
+        <p className="mt-3 text-[11px] text-muted">
           {service.queueMode === 'fixed_appointment'
             ? 'Scheduled specialist service — walk-in counters are not assigned.'
             : 'No counters configured for this service.'}

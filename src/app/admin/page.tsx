@@ -20,7 +20,7 @@ async function AdminOverviewContent({
 
   if (result.status !== 'ready') {
     return (
-      <main className="min-h-screen bg-[#F6F8FC] px-4 py-10">
+        <main className="min-h-screen bg-background px-4 py-10">
         <div className="mx-auto max-w-2xl">
           <AdminAccessFallback result={result} />
         </div>

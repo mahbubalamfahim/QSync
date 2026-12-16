@@ -40,7 +40,7 @@ const TYPE_META: Record<NotificationType, { label: string; badgeClass: string }>
   },
   token_cancelled: {
     label: 'Token cancelled',
-    badgeClass: 'bg-slate-100 text-slate-700 ring-slate-200',
+    badgeClass: 'bg-surface text-muted ring-border-subtle',
   },
   token_held: {
     label: 'Queue position updated',
@@ -52,7 +52,7 @@ const TYPE_META: Record<NotificationType, { label: string; badgeClass: string }>
   },
   announcement: {
     label: 'Service announcement',
-    badgeClass: 'bg-slate-100 text-slate-700 ring-slate-200',
+    badgeClass: 'bg-surface text-muted ring-border-subtle',
   },
 };
 
@@ -114,10 +114,10 @@ function NotificationCard({
     <li
       className={`rounded-2xl border p-4 shadow-2xs transition ${
         isHistorical
-          ? 'border-slate-200 bg-slate-50/80'
+          ? 'border-border-subtle bg-surface/80'
           : isActiveUnread
             ? 'border-blue-200 bg-[#EAF0FF]/55'
-            : 'border-slate-200 bg-white'
+            : 'border-border-subtle bg-surface'
       }`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -130,7 +130,7 @@ function NotificationCard({
               />
             ) : null}
             {historicalLabel ? (
-              <span className="inline-flex items-center rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-300">
+              <span className="inline-flex items-center rounded-full bg-surface/80 px-2.5 py-0.5 text-[11px] font-semibold text-muted ring-1 ring-slate-300">
                 {historicalLabel}
               </span>
             ) : (
@@ -140,19 +140,19 @@ function NotificationCard({
                 {meta.label}
               </span>
             )}
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-muted">
               {formatDhakaTime(item.createdAt)} (Dhaka)
             </span>
           </div>
 
           <h3
             className={`font-semibold ${
-              isHistorical ? 'text-slate-700' : 'text-slate-900'
+              isHistorical ? 'text-muted' : 'text-foreground'
             } ${largeText ? 'text-base' : 'text-sm'}`}
           >
             {item.title}
           </h3>
-          <p className={`text-slate-600 ${largeText ? 'text-sm' : 'text-xs'}`}>{item.body}</p>
+          <p className={`text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>{item.body}</p>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -161,7 +161,7 @@ function NotificationCard({
               type="button"
               onClick={() => onMarkOneRead(item.id)}
               disabled={isUpdating}
-              className="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#1452DF] transition hover:bg-[#EAF0FF] disabled:opacity-50"
+              className="rounded-xl border border-blue-200 bg-surface px-3 py-1.5 text-xs font-semibold text-[#1452DF] transition hover:bg-[#EAF0FF] disabled:opacity-50"
             >
               Mark read
             </button>
@@ -171,7 +171,7 @@ function NotificationCard({
               href={`/tokens/${encodeURIComponent(item.tokenId)}`}
               className={
                 isHistorical
-                  ? 'inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50'
+                  ? 'inline-flex items-center gap-1 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface'
                   : 'inline-flex items-center gap-1 rounded-xl bg-[#1452DF] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0E3FB3]'
               }
             >
@@ -307,35 +307,35 @@ export function NotificationsView({ data }: NotificationsViewProps) {
 
   return (
     <div
-      className={`min-h-screen bg-[#F6F8FC] text-slate-900 pb-24 sm:pb-10 ${
+      className={`min-h-screen bg-background text-foreground pb-24 sm:pb-10 ${
         largeText ? 'text-base' : 'text-sm'
       }`}
     >
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-border-subtle/80 bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <Link
               href="/"
               aria-label="Back to Home"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface text-muted transition hover:bg-surface"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-base font-bold text-slate-900 sm:text-lg">
+                <h1 className="truncate text-base font-bold text-foreground sm:text-lg">
                   Notifications
                 </h1>
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
                   DEMO DATA
                 </span>
                 {lowDataMode ? (
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                  <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-muted">
                     Low data mode
                   </span>
                 ) : null}
               </div>
-              <p className="truncate text-[11px] text-slate-500">
+              <p className="truncate text-[11px] text-muted">
                 Queue reminders, token confirmations &amp; service alerts
               </p>
             </div>
@@ -346,7 +346,7 @@ export function NotificationsView({ data }: NotificationsViewProps) {
               type="button"
               onClick={handleManualRefresh}
               disabled={isRefreshing}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
@@ -358,19 +358,19 @@ export function NotificationsView({ data }: NotificationsViewProps) {
             <nav aria-label="Primary navigation" className="hidden items-center gap-1 sm:flex">
               <Link
                 href="/"
-                className="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+                className="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface"
               >
                 Home
               </Link>
               <Link
                 href="/bookings"
-                className="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+                className="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface"
               >
                 My Bookings
               </Link>
               <Link
                 href="/explore"
-                className="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+                className="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface"
               >
                 Explore
               </Link>
@@ -392,14 +392,14 @@ export function NotificationsView({ data }: NotificationsViewProps) {
 
       <main className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">
         {data.requiresAuth ? (
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
+          <section className="rounded-2xl border border-border-subtle bg-surface p-6 text-center shadow-sm sm:p-8">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF0FF] text-[#1452DF]">
               <Bell className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 text-lg font-bold text-slate-900">
+            <h2 className="mt-4 text-lg font-bold text-foreground">
               Sign in to view your notifications
             </h2>
-            <p className="mt-1.5 text-sm text-slate-600">
+            <p className="mt-1.5 text-sm text-muted">
               Queue reminders, booking confirmations, and status updates are private to your account.
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
@@ -412,7 +412,7 @@ export function NotificationsView({ data }: NotificationsViewProps) {
               </Link>
               <Link
                 href="/explore"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface sm:text-sm"
               >
                 <span>Browse centres</span>
               </Link>
@@ -421,7 +421,7 @@ export function NotificationsView({ data }: NotificationsViewProps) {
         ) : data.loadError ? (
           <section
             role="alert"
-            className="rounded-2xl border border-red-200 bg-white p-6 text-center shadow-sm"
+            className="rounded-2xl border border-red-200 bg-surface p-6 text-center shadow-sm"
           >
             <p className="text-sm font-semibold text-red-700">{data.loadError}</p>
             <button
@@ -435,13 +435,13 @@ export function NotificationsView({ data }: NotificationsViewProps) {
           </section>
         ) : (
           <>
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs">
               <div className="flex items-center gap-3">
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                     data.notificationsEnabled
                       ? 'bg-[#EAF0FF] text-[#1452DF]'
-                      : 'bg-slate-100 text-slate-500'
+                      : 'bg-surface text-muted'
                   }`}
                 >
                   {data.notificationsEnabled ? (
@@ -451,7 +451,7 @@ export function NotificationsView({ data }: NotificationsViewProps) {
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-foreground">
                     Queue reminders:{' '}
                     <span
                       className={
@@ -461,7 +461,7 @@ export function NotificationsView({ data }: NotificationsViewProps) {
                       {data.notificationsEnabled ? 'Enabled' : 'Paused'}
                     </span>
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted">
                     Manage reminder preferences and accessibility modes in Account settings.
                   </p>
                 </div>
@@ -490,7 +490,7 @@ export function NotificationsView({ data }: NotificationsViewProps) {
                 ) : null}
                 <Link
                   href="/account"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3.5 py-2 text-xs font-semibold text-muted transition hover:bg-surface"
                 >
                   <Settings className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reminder settings</span>
@@ -505,14 +505,14 @@ export function NotificationsView({ data }: NotificationsViewProps) {
             ) : null}
 
             {notifications.length === 0 ? (
-              <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-2xs">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+              <section className="rounded-2xl border border-border-subtle bg-surface p-8 text-center shadow-2xs">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-surface text-muted">
                   <Bell className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <h2 className="mt-4 text-base font-bold text-slate-900">
+                <h2 className="mt-4 text-base font-bold text-foreground">
                   No notifications yet
                 </h2>
-                <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+                <p className="mt-1 text-xs text-muted sm:text-sm">
                   Booking confirmations, 2-ahead reminders, and counter calls will appear here.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -524,7 +524,7 @@ export function NotificationsView({ data }: NotificationsViewProps) {
                   </Link>
                   <Link
                     href="/bookings"
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    className="rounded-xl border border-border-subtle bg-surface px-4 py-2 text-xs font-semibold text-muted transition hover:bg-surface"
                   >
                     My Bookings
                   </Link>
@@ -535,7 +535,7 @@ export function NotificationsView({ data }: NotificationsViewProps) {
                 {todaysAlerts.length > 0 ? (
                   <section aria-label="Today's alerts" className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
                         Today&apos;s alerts ({todaysAlerts.length})
                       </h2>
                     </div>
@@ -557,7 +557,7 @@ export function NotificationsView({ data }: NotificationsViewProps) {
 
                 {earlierAlerts.length > 0 ? (
                   <section aria-label="Earlier alerts" className="space-y-3">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
                       Earlier alerts ({earlierAlerts.length})
                     </h2>
                     <ul className="space-y-3">
@@ -583,9 +583,9 @@ export function NotificationsView({ data }: NotificationsViewProps) {
 
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-surface/95 backdrop-blur sm:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-2 text-[11px] font-semibold text-slate-600">
+        <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-2 text-[11px] font-semibold text-muted">
           <Link href="/" className="flex flex-col items-center gap-1 py-1 hover:text-[#1452DF]">
             <Home className="h-4 w-4" aria-hidden="true" />
             <span>Home</span>

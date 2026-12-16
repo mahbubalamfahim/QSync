@@ -38,10 +38,10 @@ export function SelectableServiceCard({
       }}
       className={`w-full rounded-2xl border p-4 text-left transition focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30 sm:p-5 ${
         !isSelectable
-          ? 'cursor-not-allowed border-slate-200 bg-slate-50/80 opacity-80'
+          ? 'border-border-subtle bg-muted/80 opacity-80'
           : isSelected
             ? 'border-[#1452DF] bg-[#EAF0FF]/55 ring-2 ring-[#1452DF]/20 shadow-xs'
-            : 'border-slate-200 bg-white hover:border-slate-300 shadow-2xs'
+            : 'border-border-subtle bg-surface hover:border-border-subtle shadow-2xs'
       }`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -52,7 +52,7 @@ export function SelectableServiceCard({
                 ? 'bg-[#1452DF] text-white'
                 : isSelectable
                   ? 'bg-[#EAF0FF] text-[#1452DF]'
-                  : 'bg-slate-200/80 text-slate-500'
+                  : 'bg-muted text-muted'
             }`}
           >
             <Icon className="h-5 w-5" aria-hidden="true" />
@@ -61,33 +61,33 @@ export function SelectableServiceCard({
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`font-bold text-slate-900 ${
+                className={`font-bold text-foreground ${
                   largeText ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
                 }`}
               >
                 {service.name}
               </span>
-              <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200">
+              <span className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted ring-1 ring-border-subtle">
                 {service.tokenPrefix}
               </span>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                   service.queueMode === 'walk_in'
                     ? 'bg-[#EAF0FF] text-[#1452DF]'
-                    : 'bg-slate-200 text-slate-700'
+                    : 'bg-surface text-muted'
                 }`}
               >
                 {service.queueMode === 'walk_in'
                   ? 'Walk-in queue'
                   : 'Fixed slot · Future feature'}
               </span>
-              <span className="text-[11px] font-medium text-slate-500">
+              <span className="text-[11px] font-medium text-muted">
                 {categoryLabel}
               </span>
             </div>
 
             {service.description ? (
-              <p className={`text-slate-600 ${largeText ? 'text-sm' : 'text-xs'}`}>
+              <p className={`text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>
                 {service.description}
               </p>
             ) : null}
@@ -100,8 +100,8 @@ export function SelectableServiceCard({
               isSelected
                 ? 'text-[#1452DF]'
                 : isSelectable
-                  ? 'text-slate-600'
-                  : 'text-slate-500'
+                  ? 'text-muted'
+                  : 'text-muted'
             }`}
           >
             {isSelected ? (
@@ -111,7 +111,7 @@ export function SelectableServiceCard({
               </>
             ) : isSelectable ? (
               <>
-                <Circle className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                <Circle className="h-4 w-4 text-muted" aria-hidden="true" />
                 <span>Select</span>
               </>
             ) : (
@@ -120,7 +120,7 @@ export function SelectableServiceCard({
           </span>
 
           {service.estimatedWaitMinutes !== null ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#1452DF] ring-1 ring-[#1452DF]/20">
+            <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-[#1452DF] ring-1 ring-[#1452DF]/20">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
                 {service.estimatedWaitMinutes === 0
@@ -129,7 +129,7 @@ export function SelectableServiceCard({
               </span>
             </span>
           ) : (
-            <span className="inline-flex items-center rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">
+            <span className="inline-flex items-center rounded-full bg-surface px-2.5 py-1 text-[11px] font-medium text-muted ring-1 ring-border-subtle">
               {service.queueMode === 'fixed_appointment'
                 ? 'Scheduled slot (Phase 2)'
                 : service.queueStatus === 'paused'
@@ -145,10 +145,10 @@ export function SelectableServiceCard({
       </div>
 
       {/* Availability & capacity details */}
-      <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-slate-200/70 pt-3 text-xs text-slate-600">
+      <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border-subtle/70 pt-3 text-xs text-muted">
         {service.queueMode === 'walk_in' ? (
           <>
-            <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+            <span className="inline-flex items-center gap-1.5 font-medium text-muted">
               <Ticket className="h-3.5 w-3.5 text-[#1452DF]" aria-hidden="true" />
               <span>
                 {service.tokensLeft !== null
@@ -158,7 +158,7 @@ export function SelectableServiceCard({
             </span>
 
             <span className="inline-flex items-center gap-1.5">
-              <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              <Users className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
               <span>
                 {service.waitingCount !== null
                   ? `${service.waitingCount} in queue`
@@ -167,7 +167,7 @@ export function SelectableServiceCard({
             </span>
 
             <span className="inline-flex items-center gap-1.5">
-              <MonitorCheck className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              <MonitorCheck className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
               <span>
                 {service.onlineCountersCount}/{service.totalCountersCount} counters online
               </span>
@@ -176,7 +176,7 @@ export function SelectableServiceCard({
             <span>Avg. {service.avgServiceMinutes} min/visit</span>
           </>
         ) : (
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-muted">
             Fixed-slot scheduling is deferred to Phase 2. Only today&apos;s walk-in diagnostic queues are active in MVP.
           </span>
         )}

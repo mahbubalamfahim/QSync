@@ -3,19 +3,19 @@ import { ArrowLeft, Building2, Compass, Home } from 'lucide-react';
 
 export default function OrganizationNotFound() {
   return (
-    <div className="min-h-screen bg-[#F6F8FC] px-4 py-12 sm:px-6">
-      <div className="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
+    <div className="min-h-screen bg-background px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-lg rounded-2xl border border-border-subtle bg-surface p-6 text-center shadow-sm sm:p-8">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF0FF] text-[#1452DF]">
           <Building2 className="h-6 w-6" aria-hidden="true" />
         </div>
 
-        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">
           404 · Not found
         </p>
-        <h1 className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
+        <h1 className="mt-1 text-xl font-bold text-foreground sm:text-2xl">
           Diagnostic centre not found
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-muted">
           This diagnostic centre may have been moved, deactivated, or the link may be incorrect.
         </p>
 
@@ -29,14 +29,14 @@ export default function OrganizationNotFound() {
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface sm:text-sm"
           >
             <Home className="h-4 w-4" aria-hidden="true" />
             <span>Back to Home</span>
           </Link>
         </div>
 
-        <div className="mt-5 border-t border-slate-100 pt-4">
+        <div className="mt-5 border-t border-border-subtle pt-4">
           <Link
             href="/explore"
             className="inline-flex items-center gap-1 text-xs font-semibold text-[#1452DF] hover:underline"

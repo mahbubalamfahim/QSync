@@ -11,7 +11,7 @@ export function QSyncLogo({ inverted = false, subtitle }: QSyncLogoProps) {
       <span
         className={`flex h-9 w-9 items-center justify-center rounded-xl font-bold shadow-sm ${
           inverted
-            ? 'bg-white text-[#1452DF]'
+            ? 'bg-surface text-[#1452DF]'
             : 'bg-[#1452DF] text-white'
         }`}
         aria-hidden="true"
@@ -21,7 +21,7 @@ export function QSyncLogo({ inverted = false, subtitle }: QSyncLogoProps) {
       <span className="flex flex-col">
         <span
           className={`text-lg font-bold tracking-tight leading-none ${
-            inverted ? 'text-white' : 'text-slate-900'
+            inverted ? 'text-white' : 'text-foreground'
           }`}
         >
           QSync
@@ -29,7 +29,7 @@ export function QSyncLogo({ inverted = false, subtitle }: QSyncLogoProps) {
         {subtitle ? (
           <span
             className={`mt-0.5 text-xs ${
-              inverted ? 'text-blue-100' : 'text-slate-500'
+              inverted ? 'text-blue-100' : 'text-muted'
             }`}
           >
             {subtitle}

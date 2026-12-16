@@ -35,7 +35,7 @@ const STATUS_BADGE_CLASS: Record<HomeOrganizationItem['statusTone'], string> = {
   open: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   busy: 'bg-amber-50 text-amber-800 ring-amber-200',
   paused: 'bg-amber-50 text-amber-800 ring-amber-200',
-  closed: 'bg-slate-100 text-slate-600 ring-slate-200',
+  closed: 'bg-surface text-muted ring-border-subtle',
 };
 
 function getInitials(nameOrEmail: string): string {
@@ -126,23 +126,23 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
   const lastSyncedLabel = formatDhakaTime(organization?.lastUpdatedAt ?? null);
 
   return (
-    <div className={`min-h-screen bg-[#F6F8FC] pb-24 sm:pb-12 ${largeText ? 'text-base' : ''}`}>
+    <div className={`min-h-screen bg-background pb-24 sm:pb-12 ${largeText ? 'text-base' : ''}`}>
       {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-border-subtle bg-surface">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/explore"
               aria-label="Back to Explore"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface text-muted transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+              <p className="truncate text-sm font-bold tracking-tight text-foreground sm:text-base">
                 Organization Details
               </p>
-              <p className={`truncate text-slate-500 ${largeText ? 'text-sm' : 'text-xs'}`}>
+              <p className={`truncate text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>
                 {organization
                   ? `${organization.area}, ${organization.city}`
                   : 'Live walk-in queue visibility'}
@@ -153,13 +153,13 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/"
-              className="hidden rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:inline-flex"
+              className="hidden rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface sm:inline-flex"
             >
               Home
             </Link>
             <Link
               href="/explore"
-              className="hidden rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:inline-flex"
+              className="hidden rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface sm:inline-flex"
             >
               Explore
             </Link>
@@ -167,7 +167,7 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
             {hasOrgAccess ? (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface"
               >
                 <ShieldCheck className="h-3.5 w-3.5 text-[#1452DF]" aria-hidden="true" />
                 <span>Admin</span>
@@ -196,7 +196,7 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
               </span>
             ) : null}
             {lowDataMode ? (
-              <span className="rounded-full bg-slate-200/80 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
+              <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted">
                 Low-data mode
               </span>
             ) : null}
@@ -208,7 +208,7 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
               onClick={handleManualRefresh}
               disabled={isRefreshing}
               aria-label="Refresh organization queue status"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-[#1452DF]' : ''}`}
@@ -226,12 +226,12 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
         ) : loadError ? (
           <div
             role="alert"
-            className="rounded-2xl border border-red-200 bg-white p-6 text-center shadow-2xs"
+            className="rounded-2xl border border-red-200 bg-surface p-6 text-center shadow-2xs"
           >
             <p className="text-sm font-semibold text-red-700">
               Could not load diagnostic centre details
             </p>
-            <p className="mt-1 text-xs text-slate-600">{loadError}</p>
+            <p className="mt-1 text-xs text-muted">{loadError}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
@@ -243,7 +243,7 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
               </button>
               <Link
                 href="/explore"
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-border-subtle bg-surface px-4 py-2 text-xs font-semibold text-muted hover:bg-surface"
               >
                 Back to Explore
               </Link>
@@ -254,7 +254,7 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
             {/* Organization Overview Card (Figma Page 10) */}
             <section
               aria-label="Organization overview"
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+              className="rounded-2xl border border-border-subtle bg-surface p-5 shadow-sm sm:p-6"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3.5">
@@ -272,28 +272,28 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
                           DEMO DATA
                         </span>
                       ) : null}
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600">
+                      <span className="rounded-md bg-surface px-2 py-0.5 font-mono text-[11px] font-medium text-muted">
                         {organization.orgCode}
                       </span>
                     </div>
 
                     <h1
-                      className={`font-bold tracking-tight text-slate-900 ${
+                      className={`font-bold tracking-tight text-foreground ${
                         largeText ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'
                       }`}
                     >
                       {organization.name}
                     </h1>
 
-                    <div className={`space-y-1.5 text-slate-600 ${largeText ? 'text-sm' : 'text-xs sm:text-sm'}`}>
+                    <div className={`space-y-1.5 text-muted ${largeText ? 'text-sm' : 'text-xs sm:text-sm'}`}>
                       <p className="flex items-start gap-2">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                         <span>
                           {organization.address} ({organization.area}, {organization.city})
                         </span>
                       </p>
                       <p className="flex items-center gap-2">
-                        <Clock className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                        <Clock className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                         <span>
                           Today&apos;s hours:{' '}
                           <strong className="font-semibold text-slate-800">
@@ -317,7 +317,7 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
                     {organization.statusLabel}
                   </span>
                   {lastSyncedLabel ? (
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-muted">
                       Updated {lastSyncedLabel} (Dhaka)
                     </span>
                   ) : null}
@@ -328,23 +328,23 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
             {/* Live Queue & Counter Status (Figma Page 10) */}
             <section aria-label="Live queue and counter status" className="space-y-2.5">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs">
+                  <div className="flex items-center gap-2 text-xs font-medium text-muted">
                     <Users className="h-4 w-4 text-[#1452DF]" aria-hidden="true" />
                     <span>In queue</span>
                   </div>
-                  <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+                  <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">
                     {organization.totalWaitingCount}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-muted">
                     {organization.totalHeldCount > 0
                       ? `${organization.totalHeldCount} on hold · ${organization.statusLabel}`
                       : `Walk-in patients waiting · ${organization.statusLabel}`}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs">
+                  <div className="flex items-center gap-2 text-xs font-medium text-muted">
                     <Clock className="h-4 w-4 text-[#1452DF]" aria-hidden="true" />
                     <span>Est. wait</span>
                   </div>
@@ -356,22 +356,22 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
                         : `${organization.bestEstimatedWaitMinutes} min`
                       : 'Unavailable'}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-muted">
                     {organization.hasCalculableWait
                       ? 'Fastest active walk-in · not guaranteed'
                       : 'Requires open session & online counter'}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs">
+                  <div className="flex items-center gap-2 text-xs font-medium text-muted">
                     <MonitorCheck className="h-4 w-4 text-[#1452DF]" aria-hidden="true" />
                     <span>Counter availability</span>
                   </div>
-                  <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+                  <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">
                     {organization.totalOnlineCounters}/{organization.totalCountersCount}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-muted">
                     Online now
                     {organization.totalStandbyCounters > 0
                       ? ` · ${organization.totalStandbyCounters} standby`
@@ -383,8 +383,8 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
                 </div>
               </div>
 
-              <p className="flex items-center gap-1.5 px-1 text-[11px] text-slate-500">
-                <Info className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+              <p className="flex items-center gap-1.5 px-1 text-[11px] text-muted">
+                <Info className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
                 <span>
                   Wait formula: ceil((people waiting × avg. service minutes) ÷ online counters) using today&apos;s live session data.
                 </span>
@@ -394,21 +394,21 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
             {/* Available Services (Figma Page 10) */}
             <section aria-label="Available services" className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+                <h2 className="text-base font-bold text-foreground sm:text-lg">
                   Available services
                 </h2>
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs font-medium text-muted">
                   {organization.services.length}{' '}
                   {organization.services.length === 1 ? 'service' : 'services'}
                 </span>
               </div>
 
               {organization.services.length === 0 ? (
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xs">
-                  <p className="text-sm font-semibold text-slate-900">
+                <div className="rounded-2xl border border-border-subtle bg-surface p-6 text-center shadow-2xs">
+                  <p className="text-sm font-semibold text-foreground">
                     No active diagnostic services listed
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-muted">
                     Services for this centre will appear here once enabled.
                   </p>
                 </div>
@@ -428,14 +428,14 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
             {/* Book Token CTA Card (Figma Page 10 -> Page 11 Choose a Service) */}
             <section
               aria-label="Walk-in token booking"
-              className="rounded-2xl border border-[#1452DF]/20 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-[#1452DF]/20 bg-surface p-5 shadow-sm"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1">
-                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                  <h2 className="text-sm font-bold text-foreground sm:text-base">
                     Ready to join a walk-in queue?
                   </h2>
-                  <p className={`text-slate-600 ${largeText ? 'text-sm' : 'text-xs'}`}>
+                  <p className={`text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>
                     Choose a walk-in diagnostic service at this centre to prepare your queue token.
                   </p>
                 </div>
@@ -443,7 +443,7 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
                 <div className="flex shrink-0 flex-wrap items-center gap-2.5">
                   <Link
                     href="/explore"
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    className="rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface"
                   >
                     Compare centres
                   </Link>
@@ -460,7 +460,7 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
                       type="button"
                       disabled
                       aria-disabled="true"
-                      className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl bg-slate-200 px-5 py-2.5 text-xs font-semibold text-slate-500 sm:text-sm"
+                      className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl bg-surface px-5 py-2.5 text-xs font-semibold text-muted sm:text-sm"
                     >
                       <Ticket className="h-4 w-4" aria-hidden="true" />
                       <span>No services available</span>
@@ -476,12 +476,12 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Primary navigation"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-border-subtle bg-surface/95 backdrop-blur sm:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-3">
           <Link
             href="/"
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-slate-600 hover:text-[#1452DF]"
+            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted hover:text-[#1452DF]"
           >
             <Home className="h-4 w-4" aria-hidden="true" />
             <span>Home</span>
@@ -495,7 +495,7 @@ export function OrganizationDetailsView({ data }: OrganizationDetailsViewProps) 
           </Link>
           <Link
             href={isSignedIn ? '/account' : '/login'}
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-slate-600 hover:text-[#1452DF]"
+            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted hover:text-[#1452DF]"
           >
             <User className="h-4 w-4" aria-hidden="true" />
             <span>{isSignedIn ? 'Profile' : 'Sign in'}</span>

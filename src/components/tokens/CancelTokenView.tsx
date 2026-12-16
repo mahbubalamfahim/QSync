@@ -115,23 +115,23 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
   }
 
   return (
-    <div className={`min-h-screen bg-[#F6F8FC] pb-24 sm:pb-12 ${largeText ? 'text-base' : ''}`}>
+    <div className={`min-h-screen bg-background pb-24 sm:pb-12 ${largeText ? 'text-base' : ''}`}>
       {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-border-subtle bg-surface">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href={isAlreadyCancelled ? '/bookings' : trackHref}
               aria-label="Back"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface text-muted transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
             <div className="min-w-0">
-              <h1 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+              <h1 className="truncate text-base font-bold tracking-tight text-foreground sm:text-lg">
                 {isAlreadyCancelled ? 'Token Cancelled' : 'Cancel Your Token?'}
               </h1>
-              <p className={`truncate text-slate-500 ${largeText ? 'text-sm' : 'text-xs'}`}>
+              <p className={`truncate text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>
                 {confirmation ? confirmation.organizationName : 'Walk-in token cancellation'}
               </p>
             </div>
@@ -140,13 +140,13 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/"
-              className="hidden rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:inline-flex"
+              className="hidden rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface sm:inline-flex"
             >
               Home
             </Link>
             <Link
               href="/bookings"
-              className="hidden rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:inline-flex"
+              className="hidden rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface sm:inline-flex"
             >
               My Bookings
             </Link>
@@ -154,7 +154,7 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
             {hasOrgAccess ? (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface"
               >
                 <ShieldCheck className="h-3.5 w-3.5 text-[#1452DF]" aria-hidden="true" />
                 <span>Admin</span>
@@ -188,12 +188,12 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
         ) : requiresAuth ? (
           <section
             aria-label="Sign in required"
-            className="rounded-2xl border border-amber-200 bg-white p-6 text-center shadow-sm sm:p-8"
+            className="rounded-2xl border border-amber-200 bg-surface p-6 text-center shadow-sm sm:p-8"
           >
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-foreground">
               Sign in to manage this token
             </h2>
-            <p className="mt-1.5 text-xs text-slate-600 sm:text-sm">
+            <p className="mt-1.5 text-xs text-muted sm:text-sm">
               Only the customer account that booked this walk-in token can cancel it.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2.5">
@@ -206,7 +206,7 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
               </Link>
               <Link
                 href="/"
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+                className="rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface sm:text-sm"
               >
                 Back to Home
               </Link>
@@ -215,12 +215,12 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
         ) : loadError ? (
           <div
             role="alert"
-            className="rounded-2xl border border-red-200 bg-white p-6 text-center shadow-2xs"
+            className="rounded-2xl border border-red-200 bg-surface p-6 text-center shadow-2xs"
           >
             <p className="text-sm font-semibold text-red-700">
               Could not load token details
             </p>
-            <p className="mt-1 text-xs text-slate-600">{loadError}</p>
+            <p className="mt-1 text-xs text-muted">{loadError}</p>
             <button
               type="button"
               onClick={() => startRefreshTransition(() => router.refresh())}
@@ -234,15 +234,15 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
           /* Figma Page 21 — Token Cancelled */
           <section
             aria-label="Token cancelled confirmation"
-            className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+            className="space-y-5 rounded-2xl border border-border-subtle bg-surface p-6 shadow-sm sm:p-8"
           >
             <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-muted">
                 <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
+                  <h2 className="text-lg font-bold text-foreground sm:text-xl">
                     Token {confirmation.tokenNumber} cancelled
                   </h2>
                   {confirmation.isDemo ? (
@@ -251,14 +251,14 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
                     </span>
                   ) : null}
                 </div>
-                <p className={`text-slate-600 ${largeText ? 'text-sm' : 'text-xs sm:text-sm'}`}>
-                  Token <strong className="font-semibold text-slate-900">{confirmation.tokenNumber}</strong> has been cancelled and <strong>will no longer be called</strong>. Queue counts have been updated without affecting other tokens.
+                <p className={`text-muted ${largeText ? 'text-sm' : 'text-xs sm:text-sm'}`}>
+                  Token <strong className="font-semibold text-foreground">{confirmation.tokenNumber}</strong> has been cancelled and <strong>will no longer be called</strong>. Queue counts have been updated without affecting other tokens.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-xs text-slate-600 space-y-1">
-              <p className="font-semibold text-slate-900">{confirmation.organizationName}</p>
+            <div className="rounded-xl border border-border-subtle bg-surface p-4 text-xs text-muted space-y-1">
+              <p className="font-semibold text-foreground">{confirmation.organizationName}</p>
               <p>{confirmation.serviceName}</p>
               <p>Visitor: {confirmation.passengerName}</p>
             </div>
@@ -273,13 +273,13 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
               </Link>
               <Link
                 href="/bookings"
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+                className="rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface sm:text-sm"
               >
                 My Bookings
               </Link>
               <Link
                 href="/"
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+                className="rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface sm:text-sm"
               >
                 Home
               </Link>
@@ -289,12 +289,12 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
           /* Ineligible status (serving, completed, skipped) */
           <section
             aria-label="Token cannot be cancelled"
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+            className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-6 shadow-sm sm:p-8"
           >
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-foreground">
               Token {confirmation.tokenNumber} cannot be cancelled
             </h2>
-            <p className="text-xs text-slate-600 sm:text-sm">
+            <p className="text-xs text-muted sm:text-sm">
               Its current status is <strong className="capitalize">{confirmation.status}</strong>. Only waiting, called, or held walk-in tokens can be cancelled.
             </p>
             <div className="flex flex-wrap gap-2.5">
@@ -306,7 +306,7 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
               </Link>
               <Link
                 href="/bookings"
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+                className="rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface sm:text-sm"
               >
                 My Bookings
               </Link>
@@ -316,33 +316,33 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
           /* Figma Page 20 — Cancel Your Token? Confirmation Dialog */
           <section
             aria-label="Confirm token cancellation"
-            className="space-y-5 rounded-2xl border border-red-200 bg-white p-6 shadow-sm sm:p-8"
+            className="space-y-5 rounded-2xl border border-red-200 bg-surface p-6 shadow-sm sm:p-8"
           >
             <div className="flex items-start gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
                 <AlertTriangle className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
+                <h2 className="text-lg font-bold text-foreground sm:text-xl">
                   Cancel token {confirmation.tokenNumber}?
                 </h2>
-                <p className={`text-slate-600 ${largeText ? 'text-sm' : 'text-xs sm:text-sm'}`}>
+                <p className={`text-muted ${largeText ? 'text-sm' : 'text-xs sm:text-sm'}`}>
                   This action is irreversible. Once cancelled, your position in today&apos;s walk-in queue will be released and you will need to book a new token if you still plan to visit.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700 space-y-1">
+            <div className="rounded-xl border border-border-subtle bg-surface p-4 text-xs text-muted space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-base font-bold text-slate-900">
+                <span className="font-mono text-base font-bold text-foreground">
                   {confirmation.tokenNumber}
                 </span>
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-700 ring-1 ring-slate-200">
+                <span className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-semibold capitalize text-muted ring-1 ring-border-subtle">
                   {confirmation.status}
                 </span>
               </div>
-              <p className="flex items-center gap-1.5 pt-1 font-semibold text-slate-900">
-                <Building2 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              <p className="flex items-center gap-1.5 pt-1 font-semibold text-foreground">
+                <Building2 className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                 <span>{confirmation.organizationName}</span>
               </p>
               <p>
@@ -362,7 +362,7 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href={trackHref}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+                className="rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-muted transition hover:bg-surface sm:text-sm"
               >
                 Keep my token
               </Link>
@@ -382,26 +382,26 @@ export function CancelTokenView({ data, tokenId }: CancelTokenViewProps) {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Primary navigation"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-border-subtle bg-surface/95 backdrop-blur sm:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-3">
           <Link
             href="/"
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-slate-600 hover:text-[#1452DF]"
+            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted hover:text-[#1452DF]"
           >
             <Home className="h-4 w-4" aria-hidden="true" />
             <span>Home</span>
           </Link>
           <Link
             href="/explore"
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-slate-600 hover:text-[#1452DF]"
+            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted hover:text-[#1452DF]"
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
             <span>Explore</span>
           </Link>
           <Link
             href={isSignedIn ? '/account' : '/login'}
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-slate-600 hover:text-[#1452DF]"
+            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted hover:text-[#1452DF]"
           >
             <User className="h-4 w-4" aria-hidden="true" />
             <span>{isSignedIn ? 'Profile' : 'Sign in'}</span>

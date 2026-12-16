@@ -30,27 +30,27 @@ export default function CustomerLoginPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F6F8FC] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <div className="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-6 shadow-sm sm:p-8">
         <div className="flex items-center justify-between">
           <Link
             href="/"
             aria-label="Back to home"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle text-muted hover:bg-surface"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Link>
           <QSyncLogo />
-          <span className="text-xs font-medium text-slate-400">Customer</span>
+          <span className="text-xs font-medium text-muted">Customer</span>
         </div>
 
         <div className="mt-6">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
             Your time matters.
             <br />
             Let&apos;s get you started.
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-muted">
             Sign in with your email and password to manage walk-in tokens and track live queues.
           </p>
         </div>
@@ -61,7 +61,7 @@ export default function CustomerLoginPage({
               <QSyncLoading
                 message="Loading sign in..."
                 size="sm"
-                className="flex min-h-[240px] w-full items-center justify-center rounded-xl bg-slate-50 px-4 py-8"
+                className="flex min-h-[240px] w-full items-center justify-center rounded-xl bg-surface px-4 py-8"
               />
             }
           >

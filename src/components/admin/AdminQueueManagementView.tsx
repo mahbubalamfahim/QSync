@@ -112,7 +112,7 @@ export function AdminQueueManagementView({
       subtitle="Call next walk-in tokens, manage active counter service, and monitor live activity."
     >
       {counters.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+        <div className="rounded-2xl border border-border-subtle bg-surface p-6 text-sm text-muted">
           No counters configured for this organization yet.
         </div>
       ) : selectedCounter ? (
@@ -120,18 +120,18 @@ export function AdminQueueManagementView({
           {/* Counter Selector (Figma Page 28) */}
           <section
             aria-label="Counter selector"
-            className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="space-y-0.5">
               <label
                 htmlFor="admin-counter-select"
-                className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                className="text-xs font-semibold uppercase tracking-wide text-muted"
               >
                 Active counter
               </label>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-muted">
                 {selectedCounter.serviceName} · Status:{' '}
-                <strong className="capitalize text-slate-900">{selectedCounter.status}</strong>
+                <strong className="capitalize text-foreground">{selectedCounter.status}</strong>
               </p>
             </div>
 
@@ -143,7 +143,7 @@ export function AdminQueueManagementView({
                 setActionError(null);
                 setActionNotice(null);
               }}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 sm:text-sm"
+              className="rounded-xl border border-border-subtle bg-surface px-3.5 py-2 text-xs font-semibold text-foreground sm:text-sm"
             >
               {counters.map((counter) => (
                 <option key={counter.id} value={counter.id}>
@@ -189,7 +189,7 @@ export function AdminQueueManagementView({
               className="rounded-2xl bg-gradient-to-br from-[#1452DF] to-[#0A3194] p-5 text-white shadow-sm sm:p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex rounded-full bg-white px-3 py-0.5 text-[11px] font-bold tracking-wider text-[#1452DF]">
+                <span className="inline-flex rounded-full bg-surface px-3 py-0.5 text-[11px] font-bold tracking-wider text-[#1452DF]">
                   NOW SERVING
                 </span>
                 <span className="text-xs text-blue-100">{selectedCounter.name}</span>
@@ -224,7 +224,7 @@ export function AdminQueueManagementView({
                     type="button"
                     onClick={() => runQueueAction('call_next')}
                     disabled={!canOperateOnline || actionBusy || waitingTokens.length === 0}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-[#1452DF] transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-surface px-4 py-2 text-xs font-semibold text-[#1452DF] transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <UserCheck className="h-4 w-4" aria-hidden="true" />
                     <span>Next token</span>
@@ -236,7 +236,7 @@ export function AdminQueueManagementView({
                         type="button"
                         onClick={() => runQueueAction('start_serving')}
                         disabled={!canOperateOnline || actionBusy}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-[#1452DF] transition hover:bg-blue-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-surface px-3.5 py-2 text-xs font-semibold text-[#1452DF] transition hover:bg-blue-50 disabled:opacity-50"
                       >
                         <Play className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Start serving</span>
@@ -257,7 +257,7 @@ export function AdminQueueManagementView({
                       type="button"
                       onClick={() => runQueueAction('hold')}
                       disabled={!canOperateOnline || actionBusy}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-surface/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-surface/20 disabled:opacity-50"
                     >
                       <PauseCircle className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Hold token</span>
@@ -267,7 +267,7 @@ export function AdminQueueManagementView({
                       type="button"
                       onClick={() => runQueueAction('skip')}
                       disabled={!canOperateOnline || actionBusy}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-surface/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-surface/20 disabled:opacity-50"
                     >
                       <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Skip token</span>
@@ -280,30 +280,30 @@ export function AdminQueueManagementView({
             {/* Queue Snapshot & Up Next (Figma Page 28) */}
             <section
               aria-label="Queue snapshot and up next"
-              className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+              className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-5 shadow-2xs"
             >
-              <h2 className="text-sm font-bold text-slate-900">Queue snapshot</h2>
+              <h2 className="text-sm font-bold text-foreground">Queue snapshot</h2>
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <p className="text-slate-500">Waiting</p>
-                  <p className="mt-1 text-xl font-bold text-slate-900">
+                <div className="rounded-xl bg-surface p-3">
+                  <p className="text-muted">Waiting</p>
+                  <p className="mt-1 text-xl font-bold text-foreground">
                     {selectedService?.waitingCount ?? waitingTokens.length}
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <p className="text-slate-500">On hold</p>
+                <div className="rounded-xl bg-surface p-3">
+                  <p className="text-muted">On hold</p>
                   <p className="mt-1 text-xl font-bold text-amber-700">
                     {selectedService?.heldCount ?? heldTokens.length}
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <p className="text-slate-500">Online counters</p>
-                  <p className="mt-1 text-xl font-bold text-slate-900">
+                <div className="rounded-xl bg-surface p-3">
+                  <p className="text-muted">Online counters</p>
+                  <p className="mt-1 text-xl font-bold text-foreground">
                     {selectedService?.onlineCountersCount ?? 0}
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <p className="text-slate-500">Est. wait</p>
+                <div className="rounded-xl bg-surface p-3">
+                  <p className="text-muted">Est. wait</p>
                   <p className="mt-1 text-xl font-bold text-[#1452DF]">
                     {selectedService?.estimatedWaitMinutes !== null &&
                     selectedService?.estimatedWaitMinutes !== undefined
@@ -314,9 +314,9 @@ export function AdminQueueManagementView({
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-slate-700">Up next</p>
+                <p className="text-xs font-semibold text-muted">Up next</p>
                 {upNextTokens.length === 0 ? (
-                  <p className="mt-1 text-xs text-slate-500">Queue is empty.</p>
+                  <p className="mt-1 text-xs text-muted">Queue is empty.</p>
                 ) : (
                   <div className="mt-2 flex flex-wrap gap-2">
                     {upNextTokens.map((t) => (
@@ -337,19 +337,19 @@ export function AdminQueueManagementView({
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <section
               aria-label="Waiting queue"
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+              className="rounded-2xl border border-border-subtle bg-surface p-5 shadow-2xs"
             >
-              <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+              <h2 className="text-sm font-bold text-foreground sm:text-base">
                 Waiting queue ({waitingTokens.length})
               </h2>
 
               {waitingTokens.length === 0 ? (
-                <p className="mt-3 text-xs text-slate-500">No waiting tokens for this service.</p>
+                <p className="mt-3 text-xs text-muted">No waiting tokens for this service.</p>
               ) : (
                 <div className="mt-3 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-slate-500">
+                      <tr className="border-b border-border-subtle text-muted">
                         <th className="pb-2 font-semibold">Token</th>
                         <th className="pb-2 font-semibold">Visitor</th>
                         <th className="pb-2 font-semibold">Booked</th>
@@ -359,17 +359,17 @@ export function AdminQueueManagementView({
                     <tbody className="divide-y divide-slate-100">
                       {waitingTokens.map((t) => (
                         <tr key={t.id}>
-                          <td className="py-2.5 font-mono font-bold text-slate-900">
+                          <td className="py-2.5 font-mono font-bold text-foreground">
                             {t.tokenNumber}
                           </td>
-                          <td className="py-2.5 text-slate-700">{t.passengerName}</td>
-                          <td className="py-2.5 text-slate-500">{formatDhakaTime(t.bookedAt)}</td>
+                          <td className="py-2.5 text-muted">{t.passengerName}</td>
+                          <td className="py-2.5 text-muted">{formatDhakaTime(t.bookedAt)}</td>
                           <td className="py-2.5 text-right">
                             <button
                               type="button"
                               onClick={() => runQueueAction('skip', t.id)}
                               disabled={!canOperateOnline || actionBusy}
-                              className="font-semibold text-slate-600 hover:text-red-700 disabled:opacity-40"
+                              className="font-semibold text-muted hover:text-red-700 disabled:opacity-40"
                             >
                               Skip
                             </button>
@@ -382,7 +382,7 @@ export function AdminQueueManagementView({
               )}
 
               {heldTokens.length > 0 ? (
-                <div className="mt-5 border-t border-slate-100 pt-4">
+                <div className="mt-5 border-t border-border-subtle pt-4">
                   <h3 className="text-xs font-bold uppercase tracking-wide text-amber-800">
                     On hold ({heldTokens.length})
                   </h3>
@@ -393,7 +393,7 @@ export function AdminQueueManagementView({
                         className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs"
                       >
                         <span>
-                          <strong className="font-mono text-slate-900">{t.tokenNumber}</strong> ·{' '}
+                          <strong className="font-mono text-foreground">{t.tokenNumber}</strong> ·{' '}
                           {t.passengerName}
                         </span>
                         <button
@@ -405,7 +405,7 @@ export function AdminQueueManagementView({
                               ? 'Complete or hold the current token before recalling'
                               : 'Recall token to this counter'
                           }
-                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-[#1452DF] ring-1 ring-amber-200 hover:bg-blue-50 disabled:opacity-40"
+                          className="inline-flex items-center gap-1 rounded-lg bg-surface px-2.5 py-1 font-semibold text-[#1452DF] ring-1 ring-amber-200 hover:bg-blue-50 disabled:opacity-40"
                         >
                           <RotateCcw className="h-3 w-3" aria-hidden="true" />
                           <span>Recall</span>
@@ -420,33 +420,33 @@ export function AdminQueueManagementView({
             {/* Recent Activity Feed (Figma Page 28) */}
             <section
               aria-label="Recent queue activity"
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+              className="rounded-2xl border border-border-subtle bg-surface p-5 shadow-2xs"
             >
-              <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+              <h2 className="text-sm font-bold text-foreground sm:text-base">
                 Recent activity
               </h2>
               {recentActivity.length === 0 ? (
-                <p className="mt-3 text-xs text-slate-500">No queue activity recorded yet.</p>
+                <p className="mt-3 text-xs text-muted">No queue activity recorded yet.</p>
               ) : (
                 <ul className="mt-3 space-y-2.5">
                   {recentActivity.slice(0, 10).map((log) => (
                     <li
                       key={log.id}
-                      className="flex items-center justify-between gap-3 border-b border-slate-100 pb-2 text-xs last:border-b-0"
+                      className="flex items-center justify-between gap-3 border-b border-border-subtle pb-2 text-xs last:border-b-0"
                     >
                       <div className="min-w-0">
-                        <p className="font-semibold text-slate-800">
+                        <p className="font-semibold text-foreground">
                           {log.tokenNumber ? (
                             <span className="font-mono text-[#1452DF]">{log.tokenNumber} </span>
                           ) : null}
                           <span className="capitalize">{log.action.replace(/_/g, ' ')}</span>
                         </p>
-                        <p className="truncate text-[11px] text-slate-500">
+                        <p className="truncate text-[11px] text-muted">
                           {[log.counterName, log.serviceName].filter(Boolean).join(' · ') ||
                             'Organization event'}
                         </p>
                       </div>
-                      <span className="shrink-0 text-[11px] text-slate-400">
+                      <span className="shrink-0 text-[11px] text-muted">
                         {formatDhakaTime(log.createdAt)}
                       </span>
                     </li>

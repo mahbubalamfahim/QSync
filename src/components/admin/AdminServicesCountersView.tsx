@@ -13,7 +13,7 @@ const COUNTER_STATUS_OPTIONS: CounterStatus[] = ['online', 'standby', 'offline']
 const COUNTER_CARD_STYLE: Record<CounterStatus, string> = {
   online: 'border-emerald-200 bg-emerald-50/60',
   standby: 'border-amber-200 bg-amber-50/60',
-  offline: 'border-slate-200 bg-slate-50',
+  offline: 'border-border-subtle bg-surface',
 };
 
 export function AdminServicesCountersView({
@@ -62,20 +62,20 @@ export function AdminServicesCountersView({
     >
       {/* 3 KPI Cards (Figma Page 29) */}
       <section aria-label="Service and counter KPIs" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <p className="text-xs text-slate-500">Active services</p>
-          <p className="mt-1.5 text-2xl font-bold text-slate-900">
+        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs">
+          <p className="text-xs text-muted">Active services</p>
+          <p className="mt-1.5 text-2xl font-bold text-foreground">
             {kpis.activeServicesCount}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <p className="text-xs text-slate-500">Counters online</p>
+        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs">
+          <p className="text-xs text-muted">Counters online</p>
           <p className="mt-1.5 text-2xl font-bold text-emerald-700">
             {kpis.onlineCounters}/{kpis.totalCounters}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <p className="text-xs text-slate-500">Daily walk-in capacity</p>
+        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-2xs">
+          <p className="text-xs text-muted">Daily walk-in capacity</p>
           <p className="mt-1.5 text-2xl font-bold text-[#1452DF]">
             {kpis.totalDailyCapacity}
           </p>
@@ -91,16 +91,16 @@ export function AdminServicesCountersView({
       {/* Service Availability Table (Figma Page 29) */}
       <section
         aria-label="Service availability"
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+        className="rounded-2xl border border-border-subtle bg-surface p-5 shadow-2xs"
       >
-        <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+        <h2 className="text-sm font-bold text-foreground sm:text-base">
           Service availability
         </h2>
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-xs text-slate-500">
+              <tr className="border-b border-border-subtle text-xs text-muted">
                 <th className="pb-2.5 font-semibold">Service</th>
                 <th className="pb-2.5 font-semibold">Mode</th>
                 <th className="pb-2.5 font-semibold">Avg. min</th>
@@ -113,25 +113,25 @@ export function AdminServicesCountersView({
               {services.map((service) => (
                 <tr key={service.id}>
                   <td className="py-3">
-                    <span className="font-semibold text-slate-900">{service.name}</span>{' '}
-                    <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600">
+                    <span className="font-semibold text-foreground">{service.name}</span>{' '}
+                    <span className="ml-1 rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted">
                       {service.tokenPrefix}
                     </span>
                   </td>
-                  <td className="py-3 text-slate-600">
+                  <td className="py-3 text-muted">
                     {service.queueMode === 'walk_in' ? 'Walk-in' : 'Scheduled'}
                   </td>
-                  <td className="py-3 text-slate-600">{service.avgServiceMinutes} min</td>
-                  <td className="py-3 text-slate-700">
+                  <td className="py-3 text-muted">{service.avgServiceMinutes} min</td>
+                  <td className="py-3 text-muted">
                     {service.lastSequence} / {service.dailyCapacity}
                   </td>
-                  <td className="py-3 font-semibold text-slate-900">{service.waitingCount}</td>
+                  <td className="py-3 font-semibold text-foreground">{service.waitingCount}</td>
                   <td className="py-3 text-right">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                         service.isActive
                           ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-slate-100 text-slate-500'
+                          : 'bg-surface text-muted'
                       }`}
                     >
                       {service.isActive ? 'Active' : 'Inactive'}
@@ -147,14 +147,14 @@ export function AdminServicesCountersView({
       {/* Counter Allocation Cards (Figma Page 29) */}
       <section
         aria-label="Counter allocation"
-        className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+        className="space-y-3 rounded-2xl border border-border-subtle bg-surface p-5 shadow-2xs"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+            <h2 className="text-sm font-bold text-foreground sm:text-base">
               Counter allocation
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted">
               {isOrgAdmin
                 ? 'Org admins can toggle counter availability between Online, Standby, and Offline.'
                 : 'Read-only counter allocation view (Org Admin role required to change counter status).'}
@@ -174,8 +174,8 @@ export function AdminServicesCountersView({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-bold text-slate-900">{counter.name}</p>
-                    <p className="text-xs text-slate-600">{counter.serviceName}</p>
+                    <p className="text-sm font-bold text-foreground">{counter.name}</p>
+                    <p className="text-xs text-muted">{counter.serviceName}</p>
                   </div>
                   {isOverloaded ? (
                     <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold uppercase text-orange-800">
@@ -184,9 +184,9 @@ export function AdminServicesCountersView({
                   ) : null}
                 </div>
 
-                <p className="mt-2 text-xs text-slate-600">
+                <p className="mt-2 text-xs text-muted">
                   Current token:{' '}
-                  <strong className="font-mono text-slate-900">
+                  <strong className="font-mono text-foreground">
                     {counter.currentToken ? counter.currentToken.tokenNumber : 'Idle'}
                   </strong>
                 </p>
@@ -204,7 +204,7 @@ export function AdminServicesCountersView({
                           className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold capitalize transition ${
                             active
                               ? 'bg-[#1452DF] text-white'
-                              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50'
+                              : 'border border-border-subtle bg-surface text-muted hover:bg-surface disabled:opacity-50'
                           }`}
                         >
                           {option}
@@ -213,7 +213,7 @@ export function AdminServicesCountersView({
                     })}
                   </div>
                 ) : (
-                  <p className="mt-3 text-xs font-semibold capitalize text-slate-700">
+                  <p className="mt-3 text-xs font-semibold capitalize text-muted">
                     Status: {counter.status}
                   </p>
                 )}
@@ -222,8 +222,8 @@ export function AdminServicesCountersView({
           })}
         </div>
 
-        <p className="flex items-center gap-1.5 pt-2 text-[11px] text-slate-500">
-          <Info className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+        <p className="flex items-center gap-1.5 pt-2 text-[11px] text-muted">
+          <Info className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
           <span>
             Formal staff allocation requests (Pages 35–36) and Team Management (Page 30) are deferred to Phase 2.
           </span>

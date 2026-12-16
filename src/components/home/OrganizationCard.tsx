@@ -17,7 +17,7 @@ const STATUS_BADGE_CLASS: Record<HomeOrganizationItem['statusTone'], string> = {
   open: 'bg-emerald-50 text-emerald-700',
   busy: 'bg-amber-50 text-amber-800',
   paused: 'bg-amber-50 text-amber-800',
-  closed: 'bg-slate-100 text-slate-600',
+  closed: 'bg-surface text-muted',
 };
 
 export function OrganizationCard({
@@ -35,7 +35,7 @@ export function OrganizationCard({
   return (
     <article
       id={`org-card-${organization.id}`}
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 sm:p-5"
+      className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-sm transition hover:border-slate-300 sm:p-5"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3.5">
@@ -45,7 +45,7 @@ export function OrganizationCard({
 
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className={`font-bold text-slate-900 ${largeText ? 'text-base sm:text-lg' : 'text-sm sm:text-base'}`}>
+              <h3 className={`font-bold text-foreground ${largeText ? 'text-base sm:text-lg' : 'text-sm sm:text-base'}`}>
                 <Link
                   href={detailsHref}
                   className="rounded-md transition hover:text-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30"
@@ -60,9 +60,9 @@ export function OrganizationCard({
               ) : null}
             </div>
 
-            <p className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-500 ${largeText ? 'text-sm' : 'text-xs'}`}>
+            <p className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>
               <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <MapPin className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                 <span>
                   {organization.area}, {organization.city}
                   {typeof distanceKm === 'number' ? ` · ${distanceKm.toFixed(1)} km` : ''}
@@ -71,7 +71,7 @@ export function OrganizationCard({
               {organization.openingHoursLabel ? (
                 <span>· {organization.openingHoursLabel}</span>
               ) : null}
-              <span className="font-mono text-[11px] text-slate-400">
+              <span className="font-mono text-[11px] text-muted">
                 · {organization.orgCode}
               </span>
             </p>
@@ -84,7 +84,7 @@ export function OrganizationCard({
               >
                 {organization.statusLabel}
               </span>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-muted">
                 {organization.totalOnlineCounters} active{' '}
                 {organization.totalOnlineCounters === 1 ? 'counter' : 'counters'} ·{' '}
                 {organization.totalWaitingCount} waiting
@@ -93,7 +93,7 @@ export function OrganizationCard({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
+        <div className="flex items-center justify-between gap-3 border-t border-border-subtle pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
           <div className="text-left sm:text-right">
             {organization.hasCalculableWait && organization.bestEstimatedWaitMinutes !== null ? (
               <>
@@ -105,10 +105,10 @@ export function OrganizationCard({
                       : `${organization.bestEstimatedWaitMinutes} min wait`}
                   </span>
                 </p>
-                <p className="text-[11px] text-slate-500">Est. fastest walk-in</p>
+                <p className="text-[11px] text-muted">Est. fastest walk-in</p>
               </>
             ) : (
-              <p className="text-xs font-medium text-slate-500">Wait time unavailable</p>
+              <p className="text-xs font-medium text-muted">Wait time unavailable</p>
             )}
           </div>
 
@@ -118,7 +118,7 @@ export function OrganizationCard({
               onClick={onToggleExpand}
               aria-expanded={isExpanded}
               aria-controls={servicesListId}
-              className={`inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30 ${
+              className={`inline-flex items-center gap-1 rounded-xl border-border-subtle px-3 py-1.5 font-semibold text-muted transition hover:bg-surface focus:outline-none focus:ring-2 focus:ring-[#1452DF]/30 ${
                 largeText ? 'text-sm' : 'text-xs'
               }`}
             >
@@ -145,11 +145,11 @@ export function OrganizationCard({
       </div>
 
       {isExpanded ? (
-        <div id={servicesListId} className="mt-4 space-y-2 border-t border-slate-100 pt-3.5">
-          <p className="text-xs font-medium text-slate-500">{organization.address}</p>
+        <div id={servicesListId} className="mt-4 space-y-2 border-t border-border-subtle pt-3.5">
+          <p className="text-xs font-medium text-muted">{organization.address}</p>
 
           {organization.services.length === 0 ? (
-            <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
+            <p className="rounded-xl bg-surface p-3 text-xs text-muted">
               No active services listed for this centre.
             </p>
           ) : (
@@ -167,25 +167,25 @@ export function OrganizationCard({
                     className={`flex flex-col gap-2 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between ${
                       isHighlighted
                         ? 'border-[#1452DF]/40 bg-[#EAF0FF]/60'
-                        : 'border-slate-100 bg-slate-50/70'
+                        : 'border-border-subtle bg-surface/70'
                     }`}
                   >
                     <div className="space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold text-slate-900 sm:text-sm">
+                        <span className="text-xs font-semibold text-foreground sm:text-sm">
                           {service.name}
                         </span>
-                        <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200">
+                        <span className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted ring-1 ring-border-subtle">
                           {service.tokenPrefix}
                         </span>
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[11px] text-muted">
                           {service.queueMode === 'walk_in' ? 'Walk-in' : 'Scheduled'}
                         </span>
                       </div>
                       {service.description ? (
-                        <p className="text-xs text-slate-600">{service.description}</p>
+                        <p className="text-xs text-muted">{service.description}</p>
                       ) : null}
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-muted">
                         Avg. {service.avgServiceMinutes} min/visit ·{' '}
                         {service.onlineCountersCount}/{service.totalCountersCount} counters online
                         {service.waitingCount !== null
@@ -199,11 +199,11 @@ export function OrganizationCard({
 
                     <div className="shrink-0 text-left sm:text-right">
                       {service.estimatedWaitMinutes !== null ? (
-                        <span className="inline-flex items-center rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-[#1452DF] ring-1 ring-[#1452DF]/20">
+                        <span className="inline-flex items-center rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-[#1452DF] ring-1 ring-[#1452DF]/20">
                           Est. {service.estimatedWaitMinutes} min
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-500 ring-1 ring-slate-200">
+                        <span className="inline-flex items-center rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-muted ring-1 ring-border-subtle">
                           {service.queueMode === 'fixed_appointment'
                             ? 'Fixed slot only'
                             : service.queueStatus === 'paused'

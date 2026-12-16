@@ -103,9 +103,9 @@ export function AdminWorkspaceShell({
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC]">
+    <div className="min-h-screen bg-background">
       {/* Top Bar */}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-border-subtle bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <QSyncLogo subtitle="Organization Workspace" />
@@ -121,7 +121,7 @@ export function AdminWorkspaceShell({
                 aria-label="Switch organization"
                 value={activeOrg.id}
                 onChange={(e) => handleOrgSwitch(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700"
+                className="rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted"
               >
                 {memberships.map((m) => (
                   <option key={m.organizationId} value={m.organizationId}>
@@ -135,7 +135,7 @@ export function AdminWorkspaceShell({
               type="button"
               onClick={() => startRefreshTransition(() => router.refresh())}
               disabled={isRefreshing}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-[#1452DF]' : ''}`}
@@ -146,7 +146,7 @@ export function AdminWorkspaceShell({
 
             <Link
               href="/"
-              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-surface"
             >
               Customer Home
             </Link>
@@ -154,7 +154,7 @@ export function AdminWorkspaceShell({
             <form action={signOut}>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700"
+                className="inline-flex items-center gap-1 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:bg-red-50 hover:text-red-700"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Sign out</span>
@@ -179,7 +179,7 @@ export function AdminWorkspaceShell({
                   className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition sm:text-sm ${
                     active
                       ? 'bg-[#1452DF] text-white shadow-xs'
-                      : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      : 'border border-border-subtle bg-surface text-muted hover:bg-surface'
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -189,16 +189,16 @@ export function AdminWorkspaceShell({
             })}
           </nav>
 
-          <div className="hidden rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600 lg:block">
+          <div className="hidden rounded-2xl border border-border-subtle bg-surface p-4 text-xs text-muted lg:block">
             <p className="font-mono text-[11px] font-semibold text-[#1452DF]">
               {activeOrg.orgCode}
             </p>
-            <p className="mt-1 font-semibold text-slate-900">{activeOrg.name}</p>
-            <p className="mt-1 text-[11px] text-slate-500">
+            <p className="mt-1 font-semibold text-foreground">{activeOrg.name}</p>
+            <p className="mt-1 text-[11px] text-muted">
               Date: {todayDhakaDate} (Dhaka)
             </p>
             {userEmail ? (
-              <p className="mt-1 truncate text-[11px] text-slate-500">{userEmail}</p>
+              <p className="mt-1 truncate text-[11px] text-muted">{userEmail}</p>
             ) : null}
           </div>
         </aside>
@@ -238,7 +238,7 @@ export function AdminWorkspaceShell({
               </div>
               <Link
                 href={`/admin/services?org=${encodeURIComponent(activeOrg.id)}`}
-                className="shrink-0 rounded-xl bg-white px-3 py-1.5 font-semibold text-orange-800 ring-1 ring-orange-200 hover:bg-orange-100/60"
+                className="shrink-0 rounded-xl bg-surface px-3 py-1.5 font-semibold text-orange-800 ring-1 ring-orange-200 hover:bg-orange-100/60"
               >
                 Review counters
               </Link>
@@ -252,10 +252,10 @@ export function AdminWorkspaceShell({
           ) : null}
 
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               {title}
             </h1>
-            <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-muted sm:text-sm">{subtitle}</p>
           </div>
 
           {children}

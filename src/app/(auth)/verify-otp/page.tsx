@@ -65,14 +65,14 @@ function VerifyOtpContent({ email }: VerifyOtpContentProps) {
         <input type="hidden" name="email" value={email} />
 
         <div>
-          <label htmlFor="otp-code" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="otp-code" className="block text-sm font-medium text-muted">
             Verification code
           </label>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             We sent a verification code to <span className="font-medium">{email}</span>
           </p>
           <div className="relative mt-1.5">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               id="otp-code"
               name="token"
@@ -85,7 +85,7 @@ function VerifyOtpContent({ email }: VerifyOtpContentProps) {
               placeholder="12345678"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
+              className="w-full rounded-xl border border-border-subtle bg-surface py-3 pl-10 pr-4 text-sm font-mono text-foreground placeholder:text-muted focus:border-[#1452DF] focus:outline-none focus:ring-2 focus:ring-[#1452DF]/20"
             />
           </div>
         </div>
@@ -105,7 +105,7 @@ function VerifyOtpContent({ email }: VerifyOtpContentProps) {
         <button
           type="submit"
           disabled={resendPending}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-sm font-semibold text-muted transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
         >
           {resendPending ? (
             <>
@@ -121,11 +121,11 @@ function VerifyOtpContent({ email }: VerifyOtpContentProps) {
         </button>
       </form>
 
-      <p className="text-center text-xs text-slate-500">
+      <p className="text-center text-xs text-muted">
         QSync — Know the Wait Before You Go
       </p>
 
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-muted">
         Already verified?{' '}
         <Link href="/login" className="font-semibold text-[#1452DF] hover:underline">
           Sign in
@@ -156,11 +156,11 @@ async function VerifyOtpPageContent({ searchParams }: VerifyOtpPageProps) {
 
       {email ? <VerifyOtpContent email={email} /> : null}
 
-      <p className="text-center text-xs text-slate-500">
+      <p className="text-center text-xs text-muted">
         QSync — Know the Wait Before You Go
       </p>
 
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-muted">
         Already verified?{' '}
         <Link href="/login" className="font-semibold text-[#1452DF] hover:underline">
           Sign in
@@ -174,25 +174,25 @@ export default function VerifyOtpPage({
   searchParams,
 }: VerifyOtpPageProps) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F6F8FC] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <div className="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-6 shadow-sm sm:p-8">
         <div className="flex items-center justify-between">
           <Link
             href="/login"
             aria-label="Back to sign in"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle text-muted hover:bg-surface"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </Link>
           <QSyncLogo />
-          <span className="text-xs font-medium text-slate-400">Verify</span>
+          <span className="text-xs font-medium text-muted">Verify</span>
         </div>
 
         <div className="mt-6">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
             Verify your email
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-muted">
             Enter the verification code sent to your email address.
           </p>
         </div>

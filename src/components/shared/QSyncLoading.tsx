@@ -23,7 +23,7 @@ export function QSyncLoading({
     <div
       role="status"
       aria-label={message}
-      className={`flex flex-col items-center justify-center gap-4 text-slate-600 ${className}`}
+      className={`flex flex-col items-center justify-center gap-4 text-muted ${className}`}
     >
       <QSyncMascot size={size} animate={animate} className="mx-auto" />
       <p className="text-base font-medium text-foreground">{message}</p>

@@ -66,7 +66,7 @@ export function AppLinkIntegration({
   }
 
   const variantMap: Record<CheckState, string> = {
-    idle: 'border-slate-200 bg-slate-50 text-slate-900',
+    idle: 'border-border-subtle bg-surface text-foreground',
     checking: 'border-blue-200 bg-blue-50 text-blue-900',
     success: 'border-green-200 bg-green-50 text-green-900',
     unavailable: 'border-amber-200 bg-amber-50 text-amber-900',
@@ -77,14 +77,14 @@ export function AppLinkIntegration({
 
   return (
     <section className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-border-subtle bg-surface p-6 shadow-sm">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#1452DF]">
               AppLink API Integration
             </p>
-            <h2 className="mt-1 text-xl font-bold text-slate-900">Subscription Base</h2>
-            <p className="mt-2 text-sm text-slate-500">
+            <h2 className="mt-1 text-xl font-bold text-foreground">Subscription Base</h2>
+            <p className="mt-2 text-sm text-muted">
               Query the read-only AppLink subscription base endpoint. The request is made
               server-side; AppLink credentials are never sent to the browser.
             </p>
@@ -95,7 +95,7 @@ export function AppLinkIntegration({
           <button
             type="submit"
             disabled={state === 'checking'}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-[#1452DF] shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed hover:bg-[#1452DF] hover:text-white disabled:hover:bg-white disabled:hover:text-[#1452DF]"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-sm font-semibold text-[#1452DF] shadow-sm transition disabled:opacity-60 disabled:cursor-not-allowed hover:bg-[#1452DF] hover:text-white disabled:hover:bg-surface disabled:hover:text-[#1452DF]"
           >
             {state === 'checking' ? (
               <>
@@ -110,9 +110,9 @@ export function AppLinkIntegration({
             )}
           </button>
           {lastChecked && (
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted">
               Last checked:{' '}
-              <span className="font-medium text-slate-700">
+              <span className="font-medium text-muted">
                 {new Date(lastChecked).toLocaleString()}
               </span>
             </span>
@@ -131,7 +131,7 @@ export function AppLinkIntegration({
                 <span className="ml-auto text-xs opacity-70">statusCode: {result.statusCode}</span>
               )}
             </div>
-            <div className="mt-2 space-x-2 text-xs font-mono text-slate-400 break-all">
+            <div className="mt-2 space-x-2 text-xs font-mono text-muted break-all">
               {result.baseSize != null && <span>baseSize: {result.baseSize}</span>}
               {result.statusCode && <span>statusCode: {result.statusCode}</span>}
               {result.statusDetail && <span>statusDetail: {result.statusDetail}</span>}
