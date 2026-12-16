@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { buildRelayUrl } from '@/lib/applink/relayUrl';
 
 const RELAY_URL = process.env.RELAY_URL;
 const RELAY_SHARED_SECRET = process.env.RELAY_SHARED_SECRET;
@@ -54,7 +55,7 @@ export async function POST(): Promise<Response> {
   }
 
   try {
-    const response = await fetch(`${RELAY_URL}/v1/subscription/query-base`, {
+    const response = await fetch(buildRelayUrl(RELAY_URL, '/v1/subscription/query-base'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json;charset=utf-8',

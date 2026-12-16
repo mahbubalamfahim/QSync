@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 // Set relay env vars BEFORE importing sms.ts (which imports client.ts that reads env at load time)
-process.env.RELAY_URL = 'http://relay.example.com/v1/sms/send';
+process.env.RELAY_URL = 'http://relay.example.com';
 process.env.RELAY_SHARED_SECRET = 'test-relay-secret';
 
 const origEnv = { ...process.env };
@@ -14,7 +14,7 @@ function resetEnv() {
 
 test('sendApplinkSms relay path: success', async () => {
   // Keep relay env vars set
-  process.env.RELAY_URL = 'http://relay.example.com/v1/sms/send';
+  process.env.RELAY_URL = 'http://relay.example.com';
   process.env.RELAY_SHARED_SECRET = 'test-relay-secret';
 
   let capturedUrl = null;
@@ -49,7 +49,7 @@ test('sendApplinkSms relay path: success', async () => {
 });
 
 test('sendApplinkSms relay path: relay authentication failure (401)', async () => {
-  process.env.RELAY_URL = 'http://relay.example.com/v1/sms/send';
+  process.env.RELAY_URL = 'http://relay.example.com';
   process.env.RELAY_SHARED_SECRET = 'test-relay-secret';
 
   globalThis.fetch = async () => ({
@@ -75,7 +75,7 @@ test('sendApplinkSms relay path: relay authentication failure (401)', async () =
 });
 
 test('sendApplinkSms relay path: timeout', async () => {
-  process.env.RELAY_URL = 'http://relay.example.com/v1/sms/send';
+  process.env.RELAY_URL = 'http://relay.example.com';
   process.env.RELAY_SHARED_SECRET = 'test-relay-secret';
 
   globalThis.fetch = async () => {
@@ -100,7 +100,7 @@ test('sendApplinkSms relay path: timeout', async () => {
 });
 
 test('sendApplinkSms relay path: relay returns AppLink error', async () => {
-  process.env.RELAY_URL = 'http://relay.example.com/v1/sms/send';
+  process.env.RELAY_URL = 'http://relay.example.com';
   process.env.RELAY_SHARED_SECRET = 'test-relay-secret';
 
   globalThis.fetch = async () => ({

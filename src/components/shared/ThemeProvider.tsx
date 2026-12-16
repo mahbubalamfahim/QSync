@@ -56,9 +56,10 @@ export function ThemeProvider({
 }: {
   children: React.ReactNode;
 }) {
-  // Lazy initializer: identical on the server ('system'), and on the client it
-  // restores the saved preference. The page theme itself is set before first
-  // paint by the inline script in layout.tsx, so there is no flash.
+  // Lazy initializer: identical on the server ('system'); on the client it
+  // restores the saved preference. The inline script in layout.tsx applies
+  // the theme to <html data-theme> before first paint, so there is no flash
+  // of the wrong theme.
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
     resolveTheme(getStoredTheme())
@@ -78,14 +79,17 @@ export function ThemeProvider({
     }
   }, []);
 
-  // Re-resolve when the system preference changes (setState inside a
-  // subscription callback, which the lint rule permits).
+  // Re-resolve when the operating system preference changes.
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = () => {
-      const next = theme === 'system' ? resolveTheme('system') : theme;
-      setResolvedTheme(next);
-      document.documentElement.dataset.theme = next;
+      if (theme === 'system') {
+        const resolved = resolveTheme('system');
+        setResolvedTheme(resolved);
+        if (typeof document !== 'undefined') {
+          document.documentElement.dataset.theme = resolved;
+        }
+      }
     };
     media.addEventListener('change', handleChange);
     return () => media.removeEventListener('change', handleChange);

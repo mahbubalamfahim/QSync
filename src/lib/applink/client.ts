@@ -8,7 +8,10 @@
  * NEVER call this directly from the client side. Use via API routes or server actions.
  */
 
-const RELAY_URL = process.env.RELAY_URL || 'http://localhost:3001/v1/sms/send';
+import { buildRelayUrl } from './relayUrl.ts';
+
+const DEFAULT_RELAY_BASE_URL = 'http://localhost:3001';
+const RELAY_URL = process.env.RELAY_URL || DEFAULT_RELAY_BASE_URL;
 const RELAY_SHARED_SECRET = process.env.RELAY_SHARED_SECRET;
 
 export interface SendSmsInput {
@@ -72,7 +75,8 @@ export async function sendSms(input: SendSmsInput): Promise<SendSmsResult> {
   }
 
   try {
-    const response = await fetch(RELAY_URL, {
+    const relayUrl = buildRelayUrl(RELAY_URL, '/v1/sms/send');
+    const response = await fetch(relayUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

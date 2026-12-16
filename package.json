@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node src/lib/applink/cancel-walkin-token.test.mjs && node src/lib/applink/sms.test.mjs && node src/lib/applink/sms-relay.test.mjs && node src/app/auth/actions.test.mjs"
+    "test": "node src/lib/applink/cancel-walkin-token.test.mjs && node src/lib/applink/sms.test.mjs && node src/lib/applink/sms-relay.test.mjs && node src/lib/applink/relayUrl.test.mjs && node src/app/auth/actions.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
