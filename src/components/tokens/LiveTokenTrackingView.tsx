@@ -20,7 +20,12 @@ import {
   Users,
 } from 'lucide-react';
 import type { BookingConfirmationData, BookingConfirmationItem } from '@/lib/home/data';
-import { canTransitionTokenStatus } from '@/lib/queue-math';
+import {
+  canTransitionTokenStatus,
+  computeArrivalTimeLabel,
+  computeSmartQueueAlertMessage,
+  formatDhakaTime,
+} from '@/lib/queue-math';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import type { QueueCongestionStatus, TokenStatus } from '@/types/database';
 
@@ -55,17 +60,6 @@ function getInitials(nameOrEmail: string): string {
   return nameOrEmail.slice(0, 2).toUpperCase();
 }
 
-function formatDhakaTime(isoTimestamp: string | null): string | null {
-  if (!isoTimestamp) return null;
-  const date = new Date(isoTimestamp);
-  if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Dhaka',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(date);
-}
-
 function computeProgressPercent(item: BookingConfirmationItem): number {
   if (item.status === 'called' || item.status === 'serving' || item.status === 'completed') {
     return 100;
@@ -82,17 +76,7 @@ function computeProgressPercent(item: BookingConfirmationItem): number {
   const totalWaiting = item.sessionWaitingCount ?? item.peopleAhead + 1;
   if (totalWaiting <= 0) return 15;
   const completedShare = Math.max(0, totalWaiting - item.peopleAhead) / totalWaiting;
-  return Math.max(12, Math.min(92, Math.round(completedShare * 100)));
-}
-
-function computeArrivalTimeLabel(
-  renderedAtIso: string,
-  estimatedWaitMinutes: number | null
-): string | null {
-  if (estimatedWaitMinutes === null) return null;
-  const baseMs = Date.parse(renderedAtIso);
-  if (!Number.isFinite(baseMs)) return null;
-  return formatDhakaTime(new Date(baseMs + estimatedWaitMinutes * 60_000).toISOString());
+return Math.max(12, Math.min(92, Math.round(completedShare * 100)));
 }
 
 function queueLoadLabel(load: 'low' | 'moderate' | 'high' | 'paused'): string {
@@ -226,7 +210,11 @@ export function LiveTokenTrackingView({
 
   const progressPercent = confirmation ? computeProgressPercent(confirmation) : 0;
   const arrivalTimeLabel = confirmation
-    ? computeArrivalTimeLabel(renderedAtIso, confirmation.estimatedWaitMinutes)
+    ? computeArrivalTimeLabel(
+        renderedAtIso,
+        confirmation.lastUpdatedAt,
+        confirmation.estimatedWaitMinutes
+      )
     : null;
   const smartEta = confirmation?.smartQueueEta ?? null;
   const lastUpdatedLabel = formatDhakaTime(confirmation?.lastUpdatedAt ?? null);
@@ -491,13 +479,11 @@ export function LiveTokenTrackingView({
                 <p className={`text-muted ${largeText ? 'text-sm' : 'text-xs'}`}>
                   {isNowTurn
                     ? 'Your token is active at the counter now.'
-                    : confirmation.twoAheadNotified
-                      ? '2-people-ahead alert triggered for your token.'
-                      : confirmation.peopleAhead !== null &&
-                          confirmation.peopleAhead <= 2 &&
-                          confirmation.status === 'waiting'
-                        ? '2 or fewer people remain ahead of your token.'
-                        : 'You will be notified automatically when 2 people remain ahead.'}
+                    : computeSmartQueueAlertMessage({
+                        status: confirmation.status,
+                        peopleAhead: confirmation.peopleAhead,
+                        twoAheadNotified: confirmation.twoAheadNotified,
+                      })}
                 </p>
               </div>
             </section>

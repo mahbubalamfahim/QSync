@@ -151,3 +151,63 @@ export function computeSmartQueueEta(params: {
     completedTokenCount,
   };
 }
+
+/**
+ * Formats an ISO timestamp to Dhaka local time.
+ */
+export function formatDhakaTime(isoTimestamp: string | null): string | null {
+  if (!isoTimestamp) return null;
+  const date = new Date(isoTimestamp);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Dhaka',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date);
+}
+
+/**
+ * Computes the estimated arrival time label.
+ *
+ * Uses the fresher of lastUpdatedAt or renderedAtIso as the base time so the
+ * estimated arrival is never earlier than the most recent data update.
+ */
+export function computeArrivalTimeLabel(
+  renderedAtIso: string | null,
+  lastUpdatedAt: string | null,
+  estimatedWaitMinutes: number | null
+): string | null {
+  if (estimatedWaitMinutes === null) return null;
+  const baseIso = lastUpdatedAt ?? renderedAtIso;
+  if (!baseIso) return null;
+  const baseMs = Date.parse(baseIso);
+  if (!Number.isFinite(baseMs)) return null;
+  return formatDhakaTime(new Date(baseMs + estimatedWaitMinutes * 60_000).toISOString());
+}
+
+/**
+ * Computes the smart queue alert message from current confirmation state.
+ *
+ * Ensures the alert reflects the current queue position, not a stale
+ * historical twoAheadNotified flag.
+ */
+export function computeSmartQueueAlertMessage(confirmation: {
+  status: string;
+  peopleAhead: number | null;
+  twoAheadNotified: boolean;
+}): string {
+  if (confirmation.peopleAhead === 0) {
+    return "It's your turn — you should be called shortly.";
+  }
+  if (confirmation.twoAheadNotified && confirmation.peopleAhead !== null) {
+    return '2-people-ahead alert triggered for your token.';
+  }
+  if (
+    confirmation.peopleAhead !== null &&
+    confirmation.peopleAhead <= 2 &&
+    confirmation.status === 'waiting'
+  ) {
+    return '2 or fewer people remain ahead of your token.';
+  }
+  return 'You will be notified automatically when 2 people remain ahead.';
+}
