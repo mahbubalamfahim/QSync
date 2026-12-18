@@ -222,11 +222,108 @@ function createApp({ fetchImpl } = {}) {
     }
   });
 
+  app.post('/v1/subscription/get-subscriber-charging-info', async (req, res) => {
+    console.log(`[RELAY] ${req.method} ${req.url} from ${req.socket.remoteAddress}`);
+
+    const headerSecret = req.header('authorization');
+    const expected = `Bearer ${RELAY_SHARED_SECRET}`;
+    if (!headerSecret || !constantTimeEqual(headerSecret, expected)) {
+      console.log(`[RELAY] ${req.method} ${req.url} -> 401 Unauthorized`);
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    console.log(`[RELAY] ${req.method} ${req.url} -> auth ok`);
+
+    const inputSchema = z.object({
+      subscriberIds: z.array(z.string().min(1)).min(1, 'subscriberIds is required'),
+    });
+
+    const parseResult = inputSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      console.log(`[RELAY] ${req.method} ${req.url} -> 400 validation failure`);
+      return res.status(400).json({ error: parseResult.error.issues[0]?.message || 'Invalid request.' });
+    }
+    const { subscriberIds } = parseResult.data;
+
+    // AppLink credentials live on the relay (server-only).
+    const applicationId = process.env.APPLINK_APPLICATION_ID;
+    const password = process.env.APPLINK_PASSWORD;
+    if (!applicationId || !password) {
+      console.log(`[RELAY] ${req.method} ${req.url} -> 500 AppLink subscription charging info not configured`);
+      return res.status(500).json({ error: 'AppLink subscription charging info not configured' });
+    }
+
+    try {
+      const response = await fetchToUse('https://api.applink.com.bd/subscription/getSubscriberChargingInfo', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json;charset=utf-8',
+        },
+        body: JSON.stringify({
+          applicationId,
+          password,
+          subscriberIds,
+        }),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(10000),
+      });
+
+      let responseData = null;
+      try {
+        const json = await response.json();
+        if (json && typeof json === 'object' && !Array.isArray(json)) {
+          responseData = json;
+        }
+      } catch {
+        responseData = null;
+      }
+
+      const destinationResponses = Array.isArray(responseData?.destinationResponses) ? responseData.destinationResponses : [];
+
+      const results = destinationResponses.map((entry) => ({
+        subscriberId: typeof entry?.subscriberId === 'string' ? entry.subscriberId : null,
+        subscriptionStatus: typeof entry?.subscriptionStatus === 'string' ? entry.subscriptionStatus : null,
+        statusCode: typeof entry?.statusCode === 'string' ? entry.statusCode : null,
+        statusDetail: typeof entry?.statusDetail === 'string' ? entry.statusDetail : null,
+      }));
+
+      const statusCode = typeof responseData?.statusCode === 'string' ? responseData.statusCode : null;
+      const statusDetail = typeof responseData?.statusDetail === 'string' ? responseData.statusDetail : null;
+      const requestId = typeof responseData?.requestId === 'string' ? responseData.requestId : null;
+
+      const acceptedByGateway = response.ok && statusCode === 'S1000';
+
+      console.log(`[RELAY] ${req.method} ${req.url} -> AppLink HTTP ${response.status}, statusCode=${statusCode}, statusDetail=${statusDetail ?? 'null'}, acceptedByGateway=${acceptedByGateway}`);
+
+      return res.status(acceptedByGateway ? 200 : 500).json({
+        ok: acceptedByGateway,
+        acceptedByGateway,
+        destinationResponses: results,
+        statusCode,
+        statusDetail,
+        requestId,
+        error: acceptedByGateway ? null : (statusDetail || `AppLink subscription charging info failed (HTTP ${response.status})`),
+      });
+    } catch (error) {
+      console.log(`[RELAY] ${req.method} ${req.url} -> AppLink exception: ${error.name} ${error.message}`);
+      const messageText = error.name === 'TimeoutError' ? 'AppLink subscription charging info request timed out.' : 'Failed to reach AppLink subscription charging info gateway.';
+      return res.status(500).json({
+        ok: false,
+        acceptedByGateway: false,
+        destinationResponses: [],
+        httpStatus: null,
+        statusCode: null,
+        statusDetail: null,
+        requestId: null,
+        error: messageText,
+      });
+    }
+  });
+
   // Catch-all 404 handler for unmatched routes
   app.use((req, res) => {
     res.status(404).json({
       error: `Not found: ${req.method} ${req.originalUrl}`,
-      available: 'POST /v1/sms/send, POST /v1/subscription/query-base',
+      available: 'POST /v1/sms/send, POST /v1/subscription/query-base, POST /v1/subscription/get-subscriber-charging-info',
     });
   });
 
