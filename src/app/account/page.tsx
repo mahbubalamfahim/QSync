@@ -8,6 +8,7 @@ import { ProfileForm } from '@/components/auth/ProfileForm';
 import { QSyncLogo } from '@/components/auth/QSyncLogo';
 import { SMSTestButton } from '@/components/auth/SMSTestButton';
 import { AppLinkIntegration } from '@/components/auth/AppLinkIntegration';
+import { AppLinkSubscriberStatus } from '@/components/auth/AppLinkSubscriberStatus';
 import { getAuthContext } from '@/lib/auth/session';
 import { getRecentSubscriptionEvents } from '@/lib/applink/subscription-events';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
@@ -71,6 +72,7 @@ async function AccountContent() {
           <div className="flex flex-col gap-4 md:flex-row">
             <SMSTestButton isAuthenticated={true} />
             <AppLinkIntegration isAuthenticated={true} />
+            <AppLinkSubscriberStatus isAuthenticated={true} />
           </div>
       </div>
 
