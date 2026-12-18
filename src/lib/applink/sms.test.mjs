@@ -201,8 +201,9 @@ test('normalizeBangladeshiPhone: non-numeric returns null', () => {
   assert.strictEqual(normalizeBangladeshiPhone('abc'), null);
 });
 
-test('formatApplinkAddress adds tel prefix', () => {
-  assert.strictEqual(formatApplinkAddress('+8801712345678'), 'tel:+8801712345678');
+test('formatApplinkAddress adds tel prefix without plus', () => {
+  assert.strictEqual(formatApplinkAddress('+8801712345678'), 'tel:8801712345678');
+  assert.strictEqual(formatApplinkAddress('+8801959979376'), 'tel:8801959979376');
 });
 
 test('isValidBangladeshiPhone: valid formats', () => {

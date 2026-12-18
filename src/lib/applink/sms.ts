@@ -75,11 +75,11 @@ export function normalizeBangladeshiPhone(phone: string): string | null {
 
 /**
  * Formats a normalized Bangladeshi phone number for AppLink's SMS API.
- * AppLink requires destination addresses in the tel: URI scheme format,
- * e.g. tel:+8801712345678.
+ * AppLink requires destination addresses in the tel: URI scheme format
+ * WITHOUT the leading plus, e.g. tel:8801712345678.
  */
 export function formatApplinkAddress(normalizedPhone: string): string {
-  return `tel:${normalizedPhone}`;
+  return `tel:${normalizedPhone.replace(/^\+/, '')}`;
 }
 
 /**
