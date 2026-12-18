@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { normalizeBangladeshiPhone, formatApplinkAddress, isValidBangladeshiPhone } from './sms.ts';
 
 // Save original environment
 const origEnv = { ...process.env };
@@ -159,6 +160,132 @@ test('sendApplinkSms: validates input before relay or AppLink', async () => {
   assert.strictEqual(result.ok, false);
   assert.strictEqual(result.acceptedByGateway, false);
   assert.strictEqual(result.error, 'SMS message cannot be empty.');
+
+  resetEnv();
+  globalThis.fetch = undefined;
+});
+
+test('normalizeBangladeshiPhone: 01XXXXXXXXX format', () => {
+  assert.strictEqual(normalizeBangladeshiPhone('01712345678'), '+8801712345678');
+});
+
+test('normalizeBangladeshiPhone: +8801XXXXXXXXX format', () => {
+  assert.strictEqual(normalizeBangladeshiPhone('+8801712345678'), '+8801712345678');
+});
+
+test('normalizeBangladeshiPhone: 8801XXXXXXXXX format', () => {
+  assert.strictEqual(normalizeBangladeshiPhone('8801712345678'), '+8801712345678');
+});
+
+test('normalizeBangladeshiPhone: whitespace trimmed', () => {
+  assert.strictEqual(normalizeBangladeshiPhone('  01712345678  '), '+8801712345678');
+});
+
+test('normalizeBangladeshiPhone: empty string returns null', () => {
+  assert.strictEqual(normalizeBangladeshiPhone(''), null);
+});
+
+test('normalizeBangladeshiPhone: too short returns null', () => {
+  assert.strictEqual(normalizeBangladeshiPhone('0171234567'), null);
+});
+
+test('normalizeBangladeshiPhone: invalid prefix returns null', () => {
+  assert.strictEqual(normalizeBangladeshiPhone('+8801234567890'), null);
+});
+
+test('normalizeBangladeshiPhone: wrong country returns null', () => {
+  assert.strictEqual(normalizeBangladeshiPhone('+1234567890'), null);
+});
+
+test('normalizeBangladeshiPhone: non-numeric returns null', () => {
+  assert.strictEqual(normalizeBangladeshiPhone('abc'), null);
+});
+
+test('formatApplinkAddress adds tel prefix', () => {
+  assert.strictEqual(formatApplinkAddress('+8801712345678'), 'tel:+8801712345678');
+});
+
+test('isValidBangladeshiPhone: valid formats', () => {
+  assert.ok(isValidBangladeshiPhone('01712345678'));
+  assert.ok(isValidBangladeshiPhone('+8801712345678'));
+  assert.ok(isValidBangladeshiPhone('8801712345678'));
+});
+
+test('isValidBangladeshiPhone: invalid formats', () => {
+  assert.ok(!isValidBangladeshiPhone(''));
+  assert.ok(!isValidBangladeshiPhone('123'));
+  assert.ok(!isValidBangladeshiPhone('0171234567'));
+  assert.ok(!isValidBangladeshiPhone('+8801234567890'));
+  assert.ok(!isValidBangladeshiPhone('abc'));
+});
+
+test('sendApplinkSms direct path sends tel: prefixed address', async () => {
+  resetEnv();
+  setDirectPathEnv();
+
+  const { sendApplinkSms } = await import('./sms.ts');
+
+  globalThis.fetch = async (_url, _options) => {
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ statusCode: 'S1000', statusDetail: 'Success', requestId: 'req-1' }),
+    };
+  };
+
+  const result = await sendApplinkSms({
+    message: 'Test message A',
+    destinationAddresses: ['01812345678'],
+  });
+
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(result.acceptedByGateway, true);
+
+  resetEnv();
+  globalThis.fetch = undefined;
+});
+
+test('sendApplinkSms direct path sends tel: prefixed address with +880 input', async () => {
+  resetEnv();
+  setDirectPathEnv();
+
+  const { sendApplinkSms } = await import('./sms.ts');
+
+  globalThis.fetch = async (_url, _options) => {
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ statusCode: 'S1000', statusDetail: 'Success', requestId: 'req-1' }),
+    };
+  };
+
+  const result = await sendApplinkSms({
+    message: 'Test message B',
+    destinationAddresses: ['+8801912345678'],
+  });
+
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(result.acceptedByGateway, true);
+
+  resetEnv();
+  globalThis.fetch = undefined;
+});
+
+test('sendApplinkSms direct path rejects invalid phone number', async () => {
+  resetEnv();
+  setDirectPathEnv();
+
+  const { sendApplinkSms } = await import('./sms.ts');
+
+  const result = await sendApplinkSms({
+    message: 'Test',
+    destinationAddresses: ['invalid'],
+  });
+
+  assert.strictEqual(result.ok, false);
+  assert.strictEqual(result.acceptedByGateway, false);
+  assert.ok(result.error.includes('Invalid phone number'));
+  assert.strictEqual(result.error, 'Invalid phone number: invalid. Expected Bangladeshi mobile format (e.g., +8801712345678 or 01712345678).');
 
   resetEnv();
   globalThis.fetch = undefined;

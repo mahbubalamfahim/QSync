@@ -59,7 +59,7 @@ const sendSmsInputSchema = z.object({
   deliveryStatusRequest: z.enum(['0', '1']).optional(),
 });
 
-const bangladeshiPhoneRegex = /^(\+880|0)?1[3-9]\d{8}$/;
+const bangladeshiPhoneRegex = /^(\+?880|0)?1[3-9]\d{8}$/;
 
 /**
  * Validates and normalizes a Bangladeshi mobile number to international format (+880XXXXXXXXX).
@@ -71,6 +71,15 @@ export function normalizeBangladeshiPhone(phone: string): string | null {
   if (!match) return null;
   const digits = match[0].replace(/^\+?880/, '').replace(/^0/, '');
   return `+880${digits}`;
+}
+
+/**
+ * Formats a normalized Bangladeshi phone number for AppLink's SMS API.
+ * AppLink requires destination addresses in the tel: URI scheme format,
+ * e.g. tel:+8801712345678.
+ */
+export function formatApplinkAddress(normalizedPhone: string): string {
+  return `tel:${normalizedPhone}`;
 }
 
 /**
@@ -192,7 +201,7 @@ export async function sendApplinkSms(
   if (shouldUseRelay()) {
     const relayInput = {
       message: input.message,
-      destinationAddresses: normalizedAddresses,
+      destinationAddresses: normalizedAddresses.map(formatApplinkAddress),
       encoding: input.encoding,
       version: input.version,
       sourceAddress: input.sourceAddress,
@@ -254,7 +263,7 @@ export async function sendApplinkSms(
     applicationId: config.applicationId,
     password: config.password,
     message,
-    destinationAddresses: normalizedAddresses,
+    destinationAddresses: normalizedAddresses.map(formatApplinkAddress),
     encoding,
   };
 
