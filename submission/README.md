@@ -18,8 +18,8 @@ submission/
 ├── TECHNICAL_ARCHITECTURE.md      # Technical architecture overview
 ├── FINAL_REPORT.md                # Final submission report
 ├── README.md                      # This file
-├── evidence/                      # All captured QA screenshots (28 files)
-│   ├── Admin-01.png through Admin-4.png
+├── evidence/                      # All captured QA screenshots (24 files)
+│   ├── Admin-01.png, Admin-02.png, Admin-1.png through Admin-4.png, Admin-login.png
 │   ├── Admin-login.png
 │   ├── AppLink_Webhook_Code.png
 │   ├── Bookings.png
@@ -87,8 +87,8 @@ Complete project status report covering:
 - What NOT to claim
 
 ### 6. Evidence Screenshots (`submission/evidence/`)
-All 28 QA screenshots captured during testing:
-- **Admin flow:** 6 screenshots (Admin-01 through Admin-4, Admin-login)
+All 24 QA screenshots captured during testing:
+- **Admin flow:** 7 screenshots (Admin-01, Admin-02, Admin-1 through Admin-4, Admin-login)
 - **Home page:** 1 screenshot (Homepage)
 - **Explore centers:** 1 screenshot (Homepage_D.Centers)
 - **Booking flow:** 4 screenshots (Token.png, Token-confirm-1.png, Token-Confirm.png, Token--1.png)
@@ -101,7 +101,7 @@ All 28 QA screenshots captured during testing:
 - **Technology stack:** 2 screenshots (Technology_Stack.png, Technology_Stack_01.png)
 - **AppLink webhook code:** 1 screenshot (AppLink_Webhook_Code.png)
 
-**Total: 28 evidence screenshots**
+**Total: 24 evidence screenshots**
 
 ---
 
@@ -119,7 +119,7 @@ All 28 QA screenshots captured during testing:
 
 | Limitation | Detail |
 |------------|--------|
-| AppLink integration not live-tested | Webhook code implemented but no credentials configured; webhook URL not registered with AppLink Support |
+| AppLink integration not live-tested | Webhook code implemented; AppLink credentials and webhook registration not confirmed in local repository (production Vercel env vars not checked) |
 | No production deployment confirmed | Production URL `https://q-sync-puce.vercel.app` was previously reachable; verify current status |
 | No real Supabase data | All data shown is simulated demo data |
 | Email confirmation may block signup | Can be disabled in Supabase Dashboard for demo |
@@ -138,6 +138,14 @@ All 28 QA screenshots captured during testing:
 | "SMS notifications work" | False — no SMS credentials configured |
 | "AppQuest eligibility confirmed" | False — determined by AppLink, not code |
 | "AppLink approved our integration" | False — no approval received |
+
+## Team & Track
+
+| Field | Value |
+|-------|-------|
+| Competition track | Community & Industry |
+| Team size | 3 |
+| Team members | Not confirmed in repository — verify names and roles before submission |
 
 ---
 

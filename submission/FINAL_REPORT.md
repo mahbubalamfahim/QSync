@@ -27,8 +27,8 @@ The following were previously verified as working on the production URL
 | `NEXT_PUBLIC_SUPABASE_URL` | ⚠️ Confirm in Vercel Production | Supabase client |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | ⚠️ Confirm in Vercel Production | Supabase client |
 | `SUPABASE_SERVICE_ROLE_KEY` | ⚠️ Confirm in Vercel Production | AppLink webhook DB persistence |
-| `APPLINK_APPLICATION_ID` | ❌ Not configured | AppLink webhook authentication |
-| `APPLINK_PASSWORD` | ❌ Not configured | AppLink webhook authentication |
+| `APPLINK_APPLICATION_ID` | ⚠️ Confirm in local and Vercel Production | AppLink webhook authentication |
+| `APPLINK_PASSWORD` | ⚠️ Confirm in local and Vercel Production | AppLink webhook authentication |
 | `NEXT_PUBLIC_APP_URL` | ⚠️ Confirm set to `https://q-sync-puce.vercel.app` | Auth redirects |
 
 ---
@@ -60,7 +60,7 @@ The following code is implemented and unit-tested but has **NOT** been exercised
 |-------|--------|
 | `npm run lint` | ✅ Pass — 0 errors, 0 warnings |
 | `npm run typecheck` | ✅ Pass |
-| `npm test` | ✅ Pass — 11/11 passed |
+| `npm test` | ✅ Pass — 30/30 passed |
 | `npm run build` | ✅ Pass — all 23 routes built |
 
 ---
@@ -104,7 +104,7 @@ The following code is implemented and unit-tested but has **NOT** been exercised
 | Screenshot checklist | `submission/SCREENSHOT_CHECKLIST.md` | Screenshot capture guide |
 | Technical architecture | `submission/TECHNICAL_ARCHITECTURE.md` | Architecture overview |
 | Final report | `submission/FINAL_REPORT.md` | Consolidated submission report |
-| Evidence (all captured screenshots) | `submission/evidence/` | 28 screenshot files from QA testing |
+| Evidence (all captured screenshots) | `submission/evidence/` | 24 screenshot files from QA testing |
 
 ---
 
